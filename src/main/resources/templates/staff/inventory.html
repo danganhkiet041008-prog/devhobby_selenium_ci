@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Staff Header + Tabs -->
+    <div class="bg-[#0B1120] text-white rounded-3xl p-6 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+                BÀN LÀM VIỆC STAFF
+            </span>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold uppercase">KIỂM TRA &amp; ĐIỀU CHỈNH TỒN KHO</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <a th:href="@{/staff/orders}"
+               class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold">
+                🧾 Xử lý đơn hàng
+            </a>
+            <a th:href="@{/staff/inventory}"
+               class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">
+                📦 Kiểm tra &amp; Nhập kho
+            </a>
+        </div>
+    </div>
+
+    <!-- Inventory Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="px-5 py-3.5">SẢN PHẨM</th>
+                    <th class="px-4 py-3.5">DANH MỤC</th>
+                    <th class="px-4 py-3.5 text-right">GIÁ BÁN</th>
+                    <th class="px-4 py-3.5 text-center">TỒN KHO</th>
+                    <th class="px-5 py-3.5 text-right">ĐIỀU CHỈNH NHANH</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                <tr th:each="p : ${products}" class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3.5">
+                        <div class="flex items-center gap-3">
+                            <img th:src="@{${p.image != null and #strings.startsWith(p.image, '/') ? p.image : '/images/' + p.image}}"
+                                 th:alt="${p.name}"
+                                 class="w-11 h-11 rounded-lg object-cover bg-slate-100 shrink-0"
+                                 onerror="this.onerror=null;this.src='/images/Pg_cu.webp';">
+                            <div>
+                                <div class="font-bold text-slate-900" th:text="${p.name}">Product Name</div>
+                                <div class="text-[11px] font-mono-num text-slate-400" th:text="'ID #' + ${p.id}">ID #1</div>
+                            </div>
+                        </div>
+                    </td>
+                    <td class="px-4 py-3.5 text-xs font-semibold text-slate-600" th:text="${p.category != null ? p.category.name : '-'}">Category</td>
+                    <td class="px-4 py-3.5 text-right font-mono-num font-bold text-slate-900"
+                        th:text="${#numbers.formatDecimal(p.price, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                    <td class="px-4 py-3.5 text-center">
+                        <span class="px-2.5 py-1 rounded-full font-mono-num text-xs font-extrabold"
+                              th:classappend="${p.stockQuantity <= 3} ? 'bg-red-100 text-red-700' : 'bg-emerald-100 text-emerald-700'"
+                              th:text="${p.stockQuantity}">0</span>
+                    </td>
+                    <td class="px-5 py-3.5 text-right">
+                        <div class="inline-flex items-center gap-1.5">
+                            <form th:action="@{/staff/inventory/adjust}" method="post">
+                                <input type="hidden" name="productId" th:value="${p.id}">
+                                <input type="hidden" name="delta" value="-1">
+                                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold">-1</button>
+                            </form>
+                            <form th:action="@{/staff/inventory/adjust}" method="post">
+                                <input type="hidden" name="productId" th:value="${p.id}">
+                                <input type="hidden" name="delta" value="1">
+                                <button type="submit" class="px-2.5 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-extrabold">+1</button>
+                            </form>
+                            <form th:action="@{/staff/inventory/adjust}" method="post">
+                                <input type="hidden" name="productId" th:value="${p.id}">
+                                <input type="hidden" name="delta" value="10">
+                                <button type="submit" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">+10 nhập kho</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

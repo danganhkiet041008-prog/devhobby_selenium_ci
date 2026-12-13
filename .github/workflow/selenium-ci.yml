@@ -1,0 +1,103 @@
+name: DEVHOBBY Selenium CI
+
+on:
+  push:
+    branches: [ main, master ]
+  pull_request:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+env:
+  MSSQL_SA_PASSWORD: Kietcute2008@
+  SPRING_DATASOURCE_URL: jdbc:sqlserver://localhost:1433;databaseName=project_gundam;encrypt=true;trustServerCertificate=true;
+  SPRING_DATASOURCE_USERNAME: sa
+  SPRING_DATASOURCE_PASSWORD: Kietcute2008@
+
+jobs:
+  selenium-e2e:
+    name: Build, Seed SQL Server & Run Selenium Tests
+    runs-on: ubuntu-latest
+
+    services:
+      mssql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: Kietcute2008@
+        ports:
+          - 1433:1433
+        options: >-
+          --health-cmd "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P YourStrong!Passw0rd123 -C -Q 'SELECT 1' || exit 1"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 12
+
+    steps:
+      - name: Checkout source code
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - name: Set up Google Chrome & ChromeDriver
+        uses: browser-actions/setup-chrome@v1
+        with:
+          chrome-version: stable
+
+      - name: Seed SQL Server database (DB/project_gundam.sql)
+        run: |
+          chmod +x mvnw
+          for i in $(seq 1 30); do
+            if docker run --rm --network host \
+              -v "${{ github.workspace }}/DB:/db" \
+              mcr.microsoft.com/mssql-tools \
+              /opt/mssql-tools/bin/sqlcmd -S 127.0.0.1,1433 -U sa -P "$MSSQL_SA_PASSWORD" -i /db/project_gundam.sql; then
+              echo "Seeded project_gundam successfully!"
+              break
+            fi
+            echo "Waiting for SQL Server... ($i/30)"
+            sleep 3
+          done
+
+      - name: Build & Package Spring Boot App
+        run: ./mvnw -B clean package -DskipTests
+
+      - name: Start Spring Boot App on port 8080
+        run: |
+          nohup java -jar target/*.jar > app.log 2>&1 &
+          echo $! > app.pid
+          for i in $(seq 1 40); do
+            if curl -fsS http://localhost:8080/ > /dev/null; then
+              echo "App is up at http://localhost:8080/"
+              exit 0
+            fi
+            sleep 3
+          done
+          cat app.log
+          exit 1
+
+      - name: Run Selenium Tests (Headless Chrome)
+        run: |
+          ./mvnw -B test -Dheadless=true -Dbase.url=http://localhost:8080
+
+      - name: Stop Spring Boot App
+        if: always()
+        run: |
+          if [ -f app.pid ]; then
+            kill "$(cat app.pid)" || true
+          fi
+
+      - name: Upload Test Reports, Screenshots & App Logs
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: selenium-ci-artifacts
+          path: |
+            target/surefire-reports/
+            target/screenshots/
+            app.log
+          if-no-files-found: ignore

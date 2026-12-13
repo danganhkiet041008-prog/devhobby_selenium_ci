@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      th:with="lang=${#locale.language}"
+      th:lang="${lang}">
+<head th:fragment="head(pageTitle)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${pageTitle != null} ? ${pageTitle} + ' - ' + #{app.brand} : #{app.brand}">DEVHOBBY Gundam Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;1,400&family=JetBrains+Mono:wght@500;600;700&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body th:fragment="layout(pageTitle, viewName)" class="bg-slate-50 text-slate-900 antialiased min-h-screen flex flex-col">
+
+<header class="sticky top-0 z-40 bg-[#0B1120] text-white border-b border-slate-800 shadow-md" th:fragment="header">
+    <!-- Top Bar -->
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-6">
+        <!-- Brand -->
+        <a th:href="@{/}" class="flex items-center gap-3 text-left shrink-0 group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 rounded-lg">
+            <span class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 via-blue-700 to-red-600 flex items-center justify-center shadow-inner border border-white/10 shrink-0">
+                <svg viewBox="0 0 36 36" class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2">
+                    <path d="M18 4L8 12l3 8 7-4 7 4 3-8L18 4z" fill="currentColor" fill-opacity="0.22" />
+                    <path d="M6 10l12 10 12-10M18 20v12M11 26l7 6 7-6" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+            </span>
+            <span class="leading-tight">
+                <span class="font-display text-xl sm:text-2xl font-extrabold tracking-tight uppercase text-white group-hover:text-blue-400 transition-colors block">
+                    DEVHOBBY
+                </span>
+                <span class="block text-[10px] tracking-[0.2em] uppercase text-slate-400 font-semibold">
+                    Gundam Store
+                </span>
+            </span>
+        </a>
+
+        <!-- Desktop Search -->
+        <form th:action="@{/catalog}" method="get" class="hidden lg:flex relative items-center flex-1 max-w-xl" role="search">
+            <input type="search" name="keyword" th:value="${keyword}"
+                   th:placeholder="#{nav.search_placeholder}"
+                   class="w-full bg-slate-900/95 text-sm text-white placeholder:text-slate-400 border border-slate-700/80 rounded-xl pl-4 pr-11 py-2 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-all">
+            <button type="submit" aria-label="Search"
+                    class="absolute right-1.5 p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+            </button>
+        </form>
+
+        <!-- Right Actions -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Language Switcher -->
+            <div role="group" aria-label="Language"
+                 class="inline-flex items-center bg-slate-900 border border-slate-700/90 rounded-xl p-0.5 text-[11px] font-bold">
+                <span class="px-1.5 text-slate-400 hidden sm:inline">文A</span>
+                <a th:href="@{''(lang='vi')}" title="Tiếng Việt"
+                   class="px-2.5 py-1 rounded-lg transition-colors"
+                   th:classappend="${#locale.language == 'vi'} ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'">VI</a>
+                <a th:href="@{''(lang='en')}" title="English"
+                   class="px-2.5 py-1 rounded-lg transition-colors"
+                   th:classappend="${#locale.language == 'en'} ? 'bg-blue-600 text-white' : 'text-slate-300 hover:text-white'">EN</a>
+            </div>
+
+            <!-- Wishlist Button -->
+            <button type="button" onclick="openWishlistDrawer()" aria-label="Wishlist"
+                    class="relative flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                <span id="wishlistCount"
+                      class="hidden font-mono-num text-xs font-semibold bg-rose-600 text-white rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center">0</span>
+            </button>
+
+            <!-- Cart Drawer Button -->
+            <button type="button" onclick="openCartDrawer()" aria-label="Cart"
+                    class="relative flex items-center gap-1.5 px-2.5 py-2 rounded-xl text-slate-200 hover:text-white hover:bg-slate-800/80 transition-colors cursor-pointer">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                    <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </svg>
+                <span id="headerCartCount"
+                      class="font-mono-num text-xs font-semibold bg-blue-600 text-white rounded-full min-w-[20px] h-5 px-1.5 flex items-center justify-center"
+                      th:text="${cartCount != null ? cartCount : 0}">0</span>
+            </button>
+
+            <!-- User Dropdown (Logged in) -->
+            <div th:if="${session.CURRENT_ACCOUNT != null}" class="relative">
+                <button type="button" onclick="toggleUserMenu()"
+                        class="flex items-center gap-2 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 hover:border-blue-500 text-xs font-semibold text-white transition-colors">
+                    <span class="w-6 h-6 rounded-full bg-blue-600 text-white flex items-center justify-center font-bold uppercase shrink-0"
+                          th:text="${#strings.substring(session.CURRENT_ACCOUNT.fullname, 0, 1)}">U</span>
+                    <span class="hidden sm:inline max-w-[120px] truncate" th:text="${session.CURRENT_ACCOUNT.fullname}">User</span>
+                    <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="m6 9 6 6 6-6"/>
+                    </svg>
+                </button>
+
+                <div id="userMenuDropdown" class="hidden absolute right-0 mt-2 w-60 bg-white text-slate-900 rounded-xl shadow-2xl border border-slate-200 py-2 z-50">
+                    <div class="px-4 py-2.5 border-b border-slate-100">
+                        <div class="text-sm font-bold text-slate-900 truncate" th:text="${session.CURRENT_ACCOUNT.fullname}">User</div>
+                        <div class="text-xs text-slate-500" th:text="'@' + ${session.CURRENT_ACCOUNT.username} + ' · ' + ${session.CURRENT_ACCOUNT.role}">@user · CUSTOMER</div>
+                    </div>
+                    <a th:href="@{/account/profile}" class="px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-blue-600"></span>
+                        <span th:text="#{nav.account}">Tài khoản</span>
+                    </a>
+                    <a th:href="@{/account/change-password}" class="px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-indigo-600"></span>
+                        <span>Đổi mật khẩu</span>
+                    </a>
+                    <a th:href="@{/orders}" class="px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span th:text="#{nav.orders}">Đơn hàng</span>
+                    </a>
+                    <a th:if="${session.CURRENT_ACCOUNT.role == 'ADMIN' or session.CURRENT_ACCOUNT.role == 'STAFF'}" th:href="@{/staff/orders}"
+                       class="px-4 py-2 text-sm text-emerald-700 hover:bg-emerald-50 flex items-center gap-2.5 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                        <span>Bàn làm việc Staff</span>
+                    </a>
+                    <a th:href="@{/cart}" class="px-4 py-2 text-sm text-slate-700 hover:bg-slate-50 flex items-center gap-2.5">
+                        <span class="w-2 h-2 rounded-full bg-amber-500"></span>
+                        <span th:text="#{nav.cart}">Giỏ hàng</span>
+                    </a>
+                    <a th:if="${session.CURRENT_ACCOUNT.role == 'ADMIN'}" th:href="@{/admin/reports}"
+                       class="px-4 py-2 text-sm text-red-700 hover:bg-red-50 flex items-center gap-2.5 font-semibold">
+                        <span class="w-2 h-2 rounded-full bg-red-600"></span>
+                        <span th:text="#{nav.admin}">Quản trị Admin</span>
+                    </a>
+                    <div class="border-t border-slate-100 mt-1 pt-1">
+                        <a th:href="@{/auth/logout}" class="px-4 py-2 text-sm text-red-600 hover:bg-red-50 flex items-center gap-2.5 font-medium">
+                            <span th:text="#{auth.logout}">Đăng xuất</span>
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Guest Sign In -->
+            <div th:if="${session.CURRENT_ACCOUNT == null}" class="flex items-center gap-1.5">
+                <a th:href="@{/auth/login}"
+                   class="inline-flex items-center gap-1.5 px-3 sm:px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold transition-colors whitespace-nowrap">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15 3h4a2 2 0 012 2v14a2 2 0 01-2 2h-4M10 17l5-5-5-5M15 12H3"/>
+                    </svg>
+                    <span th:text="#{auth.login}">Đăng nhập</span>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button type="button" onclick="toggleMobileMenu()" aria-label="Menu"
+                    class="lg:hidden p-2 rounded-xl text-slate-200 hover:bg-slate-800">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path d="M4 6h16M4 12h16M4 18h16"/>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <!-- Secondary Navigation Bar -->
+    <div class="bg-slate-900/95 border-t border-slate-800/90 relative" th:fragment="menu">
+        <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center justify-between gap-3 flex-wrap">
+            <div class="flex items-center gap-4">
+                <button type="button" onclick="history.back()"
+                        class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800 hover:bg-blue-600 hover:border-blue-500 text-white text-xs font-semibold transition-colors shrink-0">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>
+                    </svg>
+                    <span th:text="#{nav.back}">Quay lại</span>
+                </button>
+
+                <nav class="hidden lg:block">
+                    <ul class="flex items-center gap-5 text-[13px] font-semibold">
+                        <li>
+                            <a th:href="@{/}" class="whitespace-nowrap py-1 border-b-2 transition-colors"
+                               th:classappend="${viewName == 'home/index'} ? 'border-blue-500 text-white' : 'border-transparent text-slate-300 hover:text-white'"
+                               th:text="#{nav.home}">Trang chủ</a>
+                        </li>
+
+                        <li>
+                            <a th:href="@{/news}" class="whitespace-nowrap py-1 border-b-2 transition-colors"
+                               th:classappend="${viewName == 'home/news' or viewName == 'home/article'} ? 'border-blue-500 text-white' : 'border-transparent text-slate-300 hover:text-white'">
+                                Tin tức Hot
+                            </a>
+                        </li>
+
+                        <li class="static mega-trigger">
+                            <a th:href="@{/catalog}" class="flex items-center gap-1 whitespace-nowrap py-1 border-b-2 transition-colors"
+                               th:classappend="${viewName == 'consultation/catalog' or viewName == 'consultation/detail'} ? 'border-blue-500 text-white' : 'border-transparent text-slate-300 hover:text-white'">
+                                <span th:text="#{nav.catalog}">Sản phẩm</span>
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                                    <path d="m6 9 6 6 6-6"/>
+                                </svg>
+                            </a>
+
+                            <!-- Dynamic Mega Menu -->
+                            <div class="mega-panel hidden absolute left-0 right-0 top-full z-50 px-4 sm:px-6 lg:px-8 pt-1">
+                                <div class="max-w-[1360px] mx-auto bg-white text-slate-900 rounded-2xl shadow-2xl border border-slate-200 p-6 grid grid-cols-2 md:grid-cols-5 gap-6">
+                                    <div th:each="c : ${categories}" class="min-w-0">
+                                        <a th:href="@{/catalog(categoryId=${c.id})}"
+                                           class="font-display text-sm font-bold uppercase tracking-tight text-blue-700 hover:text-red-600 mb-1.5 block"
+                                           th:text="${c.name}">Danh mục</a>
+                                        <p class="text-xs text-slate-500 line-clamp-2 mb-2" th:text="${c.description}">Mô tả danh mục</p>
+                                        <a th:href="@{/catalog(categoryId=${c.id})}"
+                                           class="text-[11px] font-bold text-blue-600 hover:underline">Xem toàn bộ →</a>
+                                    </div>
+                                    <div class="min-w-0 border-l border-slate-100 pl-4">
+                                        <div class="font-display text-sm font-bold uppercase tracking-tight text-slate-900 mb-2">Dòng Kit Phổ Biến</div>
+                                        <div class="space-y-1 text-xs">
+                                            <a th:href="@{/catalog(keyword='PG')}" class="block text-slate-600 hover:text-blue-600 py-0.5">PG 1/60 Perfect Grade</a>
+                                            <a th:href="@{/catalog(keyword='MG')}" class="block text-slate-600 hover:text-blue-600 py-0.5">MG / MGEX 1/100</a>
+                                            <a th:href="@{/catalog(keyword='RG')}" class="block text-slate-600 hover:text-blue-600 py-0.5">RG 1/144 Real Grade</a>
+                                            <a th:href="@{/catalog(keyword='HG')}" class="block text-slate-600 hover:text-blue-600 py-0.5">HG 1/144 High Grade</a>
+                                            <a th:href="@{/catalog(keyword='Motor')}" class="block text-slate-600 hover:text-blue-600 py-0.5">Motor Nuclear Mecha</a>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </li>
+
+                        <li>
+                            <a th:href="@{/#flash-sale}" class="whitespace-nowrap py-1 border-b-2 border-transparent text-amber-400 hover:text-amber-300 transition-colors"
+                               th:text="#{home.flash_sale}">Flash Sale</a>
+                        </li>
+
+                        <li>
+                            <a th:href="@{/preorder}" class="whitespace-nowrap py-1 border-b-2 transition-colors"
+                               th:classappend="${viewName == 'home/preorder'} ? 'border-amber-400 text-amber-300' : 'border-transparent text-slate-300 hover:text-white'">
+                                Đặt trước
+                            </a>
+                        </li>
+                        <li>
+                            <a th:href="@{/contact}" class="whitespace-nowrap py-1 border-b-2 transition-colors"
+                               th:classappend="${viewName == 'home/contact'} ? 'border-blue-500 text-white' : 'border-transparent text-slate-300 hover:text-white'"
+                               th:text="#{nav.contact}">Liên hệ</a>
+                        </li>
+
+                        <li th:if="${session.CURRENT_ACCOUNT != null}">
+                            <a th:href="@{/orders}" class="whitespace-nowrap py-1 border-b-2 transition-colors inline-flex items-center gap-1"
+                               th:classappend="${viewName == 'booking/list' or viewName == 'booking/detail'} ? 'border-sky-400 text-white' : 'border-transparent text-sky-300 hover:text-white'">
+                                <span th:text="#{nav.orders}">Đơn hàng</span>
+                            </a>
+                        </li>
+
+                        <li th:if="${session.CURRENT_ACCOUNT != null && (session.CURRENT_ACCOUNT.role == 'ADMIN' or session.CURRENT_ACCOUNT.role == 'STAFF')}">
+                            <a th:href="@{/staff/orders}" class="whitespace-nowrap py-1 border-b-2 transition-colors inline-flex items-center gap-1"
+                               th:classappend="${#strings.startsWith(viewName, 'staff/')} ? 'border-emerald-400 text-emerald-300' : 'border-transparent text-emerald-400 hover:text-emerald-300'">
+                                <span>Staff</span>
+                            </a>
+                        </li>
+                        <li th:if="${session.CURRENT_ACCOUNT != null && session.CURRENT_ACCOUNT.role == 'ADMIN'}">
+                            <a th:href="@{/admin/reports}" class="whitespace-nowrap py-1 border-b-2 transition-colors inline-flex items-center gap-1"
+                               th:classappend="${#strings.startsWith(viewName, 'admin/')} ? 'border-red-500 text-red-300' : 'border-transparent text-red-400 hover:text-red-300'">
+                                <span th:text="#{nav.admin}">Quản trị Admin</span>
+                            </a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+
+            <div class="hidden xl:flex items-center gap-3 text-xs">
+                <span id="currentPathLabel" class="font-mono-num text-slate-400">/</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenuPanel" class="hidden lg:hidden bg-slate-900 border-t border-slate-800 px-4 py-4 space-y-3">
+        <form th:action="@{/catalog}" method="get" class="relative flex items-center">
+            <input type="search" name="keyword" th:value="${keyword}" th:placeholder="#{nav.search_placeholder}"
+                   class="w-full bg-slate-800 text-sm text-white placeholder:text-slate-400 border border-slate-700 rounded-xl pl-3 pr-10 py-2">
+            <button type="submit" class="absolute right-2.5 text-slate-400">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+                </svg>
+            </button>
+        </form>
+        <div class="grid grid-cols-2 gap-2 text-sm">
+            <a th:href="@{/}" class="px-3 py-2 rounded-lg bg-slate-800 text-white" th:text="#{nav.home}">Trang chủ</a>
+            <a th:href="@{/news}" class="px-3 py-2 rounded-lg bg-slate-800 text-white">Tin tức Hot</a>
+            <a th:href="@{/catalog}" class="px-3 py-2 rounded-lg bg-slate-800 text-white" th:text="#{nav.catalog}">Sản phẩm</a>
+            <a th:href="@{/#flash-sale}" class="px-3 py-2 rounded-lg bg-slate-800 text-amber-400" th:text="#{home.flash_sale}">Flash Sale</a>
+            <a th:href="@{/contact}" class="px-3 py-2 rounded-lg bg-slate-800 text-white" th:text="#{nav.contact}">Liên hệ</a>
+            <a th:href="@{/cart}" class="px-3 py-2 rounded-lg bg-slate-800 text-white" th:text="#{nav.cart}">Giỏ hàng</a>
+            <a th:if="${session.CURRENT_ACCOUNT != null}" th:href="@{/orders}" class="px-3 py-2 rounded-lg bg-slate-800 text-sky-300" th:text="#{nav.orders}">Đơn hàng</a>
+            <a th:if="${session.CURRENT_ACCOUNT != null && session.CURRENT_ACCOUNT.role == 'ADMIN'}" th:href="@{/admin/reports}" class="px-3 py-2 rounded-lg bg-slate-800 text-red-300 col-span-2" th:text="#{nav.admin}">Quản trị Admin</a>
+        </div>
+    </div>
+</header>
+
+<main class="flex-1" th:fragment="content">
+    <div th:if="${successMsg != null or errorMsg != null}" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 pt-5">
+        <div th:if="${successMsg != null}"
+             class="bg-emerald-50 border border-emerald-300 text-emerald-900 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3 shadow-xs mb-3">
+            <span th:text="${successMsg}">Thành công</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-700 hover:text-emerald-950 font-bold">&times;</button>
+        </div>
+        <div th:if="${errorMsg != null}"
+             class="bg-red-50 border border-red-300 text-red-900 px-4 py-3 rounded-xl text-sm font-medium flex items-center justify-between gap-3 shadow-xs mb-3">
+            <span th:text="${errorMsg}">Lỗi</span>
+            <button type="button" onclick="this.parentElement.remove()" class="text-red-700 hover:text-red-950 font-bold">&times;</button>
+        </div>
+    </div>
+
+    <div th:replace="~{${viewName} :: pageContent}"></div>
+</main>
+
+<!-- Slide-over GIỎ HÀNG SESSION Drawer -->
+<div id="cartDrawer" class="hidden fixed inset-0 z-50">
+    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeCartDrawer()"></div>
+    <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col z-10">
+        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-white">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-blue-600" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+                </svg>
+                <h2 class="font-display text-base font-extrabold uppercase tracking-tight text-slate-900">GIỎ HÀNG SESSION</h2>
+            </div>
+            <button type="button" onclick="closeCartDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 text-lg leading-none">&times;</button>
+        </div>
+
+        <div id="cartDrawerItems" class="flex-1 overflow-y-auto p-5 space-y-4"></div>
+
+        <div id="cartDrawerFooter" class="hidden border-t border-slate-200 bg-slate-50 p-5 space-y-4">
+            <!-- Mã Flash Sale & Ưu đãi -->
+            <div class="bg-white rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+                <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
+                    <span class="text-amber-500">⚡</span> MÃ FLASH SALE &amp; ƯU ĐÃI
+                </div>
+                <div class="flex gap-2">
+                    <input id="cartVoucherInput" type="text" placeholder="NHẬP MÃ FLASH-... HOẶC DEVHOBBY100"
+                           class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg uppercase focus:outline-none focus:border-blue-500">
+                    <button type="button" onclick="applyCartVoucher()"
+                            class="px-3.5 py-1.5 rounded-lg bg-[#0B1120] hover:bg-slate-800 text-white text-xs font-bold">Áp dụng</button>
+                </div>
+                <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                    <button type="button" onclick="applyCartVoucher('DEVHOBBY100')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200">DEVHOBBY100 (-100k)</button>
+                    <button type="button" onclick="applyCartVoucher('GUNDAM50')" class="px-2 py-1 rounded-md bg-slate-100 hover:bg-blue-50 text-slate-700 border border-slate-200">GUNDAM50 (-50k)</button>
+                    <button type="button" onclick="applyCartVoucher('FLASH-RGHINU')" class="px-2 py-1 rounded-md bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200">FLASH-RGHINU (-13%)</button>
+                </div>
+            </div>
+
+            <!-- Free Shipping Bar -->
+            <div class="space-y-1.5">
+                <p id="cartShipText" class="text-xs font-medium text-slate-700">Đang tính phí vận chuyển...</p>
+                <div class="h-1.5 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="cartShipBar" class="h-full bg-emerald-500 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="space-y-1.5 text-sm">
+                <div id="cartDiscountRow" class="hidden flex items-center justify-between text-xs font-semibold text-amber-700">
+                    <span>Đã giảm giá Flash Sale</span>
+                    <span id="cartDiscountAmount" class="font-mono-num font-bold">-0đ</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="font-bold text-slate-700">Tạm tính</span>
+                    <span id="cartDrawerSubtotal" class="font-mono-num text-xl font-extrabold text-red-600">0đ</span>
+                </div>
+            </div>
+
+            <div class="space-y-2">
+                <a th:href="@{/checkout}" class="block w-full text-center py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors shadow-sm">
+                    Tiến hành thanh toán
+                </a>
+                <a th:href="@{/cart}" class="block w-full text-center py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-bold transition-colors">
+                    Mở trang Giỏ hàng chi tiết
+                </a>
+            </div>
+        </div>
+    </aside>
+</div>
+
+<!-- Slide-over Wishlist Drawer -->
+<div id="wishlistDrawer" class="hidden fixed inset-0 z-50">
+    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeWishlistDrawer()"></div>
+    <aside class="fixed right-0 top-0 bottom-0 w-full max-w-md bg-white shadow-2xl border-l border-slate-200 flex flex-col z-10">
+        <div class="px-5 py-4 bg-[#0B1120] text-white flex items-center justify-between border-b border-slate-800">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-rose-500 fill-current" viewBox="0 0 24 24">
+                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                </svg>
+                <h2 class="font-display text-base font-extrabold uppercase">Danh sách yêu thích</h2>
+            </div>
+            <button type="button" onclick="closeWishlistDrawer()" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 text-lg leading-none">&times;</button>
+        </div>
+        <div id="wishlistItemsContainer" class="flex-1 overflow-y-auto p-5 space-y-3"></div>
+        <div class="p-4 border-t border-slate-200 bg-slate-50 flex items-center justify-between">
+            <button type="button" onclick="clearWishlist()" class="text-xs font-bold text-slate-500 hover:text-red-600">Xóa tất cả</button>
+            <a th:href="@{/catalog}" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-bold hover:bg-blue-700">Xem thêm Kit</a>
+        </div>
+    </aside>
+</div>
+
+<!-- Tin tức Hot Overlay -->
+<div id="newsOverlay" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-50">
+    <div class="sticky top-0 z-10 bg-[#0B1120] text-white border-b border-slate-800 px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <span class="px-2.5 py-1 rounded-lg bg-blue-600 text-xs font-bold uppercase tracking-wider">Tin tức Hot</span>
+            <span class="text-sm font-bold text-slate-200 hidden sm:inline">DEVHOBBY Gundam &amp; Tokusatsu News</span>
+        </div>
+        <button type="button" onclick="closeNewsOverlay()" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-white border border-slate-700">
+            ✕ Đóng
+        </button>
+    </div>
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <div id="newsGridWrap" class="space-y-6">
+            <div id="newsFilterPills" class="flex flex-wrap items-center gap-2"></div>
+            <div id="newsArticlesGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+        </div>
+        <div id="newsDetailWrap" class="hidden max-w-3xl mx-auto"></div>
+    </div>
+</div>
+
+<!-- Liên hệ Modal -->
+<div id="contactOverlay" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs" onclick="closeContactOverlay()"></div>
+    <div class="relative z-10 w-full max-w-xl bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden">
+        <div class="bg-[#0B1120] text-white px-6 py-4 flex items-center justify-between">
+            <div>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-blue-400">LIÊN HỆ DEVHOBBY</p>
+                <h3 class="font-display text-lg font-extrabold uppercase">Hỗ trợ Builder &amp; Đặt Hàng</h3>
+            </div>
+            <button type="button" onclick="closeContactOverlay()" class="text-slate-400 hover:text-white text-xl">&times;</button>
+        </div>
+        <div class="p-6 space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs bg-slate-50 p-4 rounded-xl border border-slate-200">
+                <div>
+                    <div class="font-bold text-slate-900">Zalo / Hotline</div>
+                    <div class="font-mono-num font-bold text-blue-600 mt-0.5">0584477051</div>
+                </div>
+                <div>
+                    <div class="font-bold text-slate-900">Địa chỉ Hangar</div>
+                    <div class="text-slate-600 mt-0.5">Quy Nhơn Nam / Phù Mỹ, Gia Lai</div>
+                </div>
+            </div>
+            <form onsubmit="submitContactQuickForm(event)" class="space-y-3">
+                <input type="text" required placeholder="Họ và tên của bạn" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <input type="text" required placeholder="Số điện thoại / Zalo hoặc Email" class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <textarea rows="3" required placeholder="Nội dung cần tư vấn (tìm kit, check tồn kho, pre-order)..." class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+                <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors">
+                    Gửi yêu cầu tư vấn
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Floating DEVHOBBY AI Chatbox -->
+<button id="aiChatToggleBtn" type="button" onclick="toggleAiChat()" aria-label="Chatbox AI"
+        class="fixed bottom-5 right-5 z-40 flex items-center gap-2 px-4 py-2.5 rounded-full bg-[#0B1120] hover:bg-slate-800 text-white text-xs font-bold shadow-xl border border-slate-700 transition-all cursor-pointer">
+    <span class="text-sky-400">✦</span>
+    <span>Chatbox AI</span>
+</button>
+
+<div id="aiChatPanel" class="hidden fixed bottom-5 right-5 z-50 w-[340px] sm:w-[370px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col">
+    <div class="bg-[#0B1120] text-white px-4 py-3 flex items-center justify-between border-b border-slate-800">
+        <div class="flex items-center gap-2.5">
+            <div class="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 text-sky-400 flex items-center justify-center">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div>
+                <div class="font-display text-xs font-extrabold uppercase tracking-wider">DEVHOBBY AI</div>
+                <div class="text-[10px] text-slate-400">Gunpla, Tools &amp; Store Advisor</div>
+            </div>
+        </div>
+        <div class="flex items-center gap-1">
+            <button type="button" onclick="resetAiChat()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 text-xs" title="Làm mới">↻</button>
+            <button type="button" onclick="toggleAiChat()" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 text-base leading-none">&times;</button>
+        </div>
+    </div>
+
+    <div id="aiChatMessages" class="h-72 overflow-y-auto p-4 space-y-3 bg-slate-50">
+        <div class="flex items-start gap-2.5">
+            <div class="w-7 h-7 rounded-lg bg-[#0B1120] text-blue-400 flex items-center justify-center shrink-0">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-2xl rounded-tl-sm px-3.5 py-2.5 text-xs text-slate-700 leading-relaxed shadow-2xs">
+                Xin chào! Mình là <strong>DEVHOBBY AI</strong>. Hãy hỏi mình gợi ý kit theo cấp độ (EG/HG/RG/MG/PG), dụng cụ lắp ráp, tình trạng kho hoặc mã Flash Sale nhé!
+            </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5 pl-9">
+            <button type="button" onclick="sendAiMessage('Gợi ý kit cho người mới dưới 1 triệu')" class="text-[11px] px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-400 text-slate-700">Kit người mới &lt; 1tr</button>
+            <button type="button" onclick="sendAiMessage('Mã Flash Sale và freeship')" class="text-[11px] px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-400 text-slate-700">Mã Flash Sale</button>
+            <button type="button" onclick="sendAiMessage('Tư vấn kìm cắt và sơn Gaia')" class="text-[11px] px-2.5 py-1 rounded-full bg-white border border-slate-200 hover:border-blue-400 text-slate-700">Kìm &amp; Sơn Gaia</button>
+        </div>
+    </div>
+
+    <form onsubmit="event.preventDefault(); sendAiMessage();" class="p-3 border-t border-slate-200 bg-white flex items-center gap-2">
+        <input id="aiChatInput" type="text" placeholder="Hỏi AI về kit, sơn, dụng cụ..."
+               class="flex-1 px-3.5 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:border-blue-500">
+        <button type="submit" class="p-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white transition-colors" aria-label="Send">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M22 2L11 13M22 2l-7 20-4-9-9-4 20-7z"/></svg>
+        </button>
+    </form>
+</div>
+
+<footer id="contact" class="bg-[#0B1120] text-slate-300 border-t border-slate-800 mt-16" th:fragment="footer">
+    <div class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-12 grid grid-cols-1 md:grid-cols-3 gap-8 items-start">
+        <div class="space-y-2.5">
+            <div class="font-display text-2xl font-extrabold tracking-wider uppercase text-white" th:text="#{app.brand}">
+                DEVHOBBY GUNDAM STORE
+            </div>
+            <p class="text-sm text-slate-400 leading-relaxed max-w-md" th:text="#{footer.desc}">
+                Chuyên mô hình Gundam Bandai &amp; Third-Party, Tokusatsu, sơn Mr.Hobby/Tamiya và dụng cụ lắp ráp chuẩn kỹ thuật tại Quy Nhơn.
+            </p>
+        </div>
+
+        <div class="space-y-2 text-xs sm:text-sm text-slate-400">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-white mb-2" th:text="#{footer.store_info}">Thông tin cửa hàng</h3>
+            <p>Quy Nhơn Nam / Phù Mỹ, Gia Lai</p>
+            <p>Zalo / Hotline: <strong class="font-mono-num text-white">0584477051</strong></p>
+            <p><strong class="text-white">VietQR BIDV:</strong> <span class="font-mono-num">5811768908</span> · LE THANH HAI</p>
+            <p class="text-xs text-slate-500">CN PHÚ TÀI - PGD PHÙ MỸ</p>
+        </div>
+
+        <div class="flex flex-col items-start md:items-end gap-2.5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400" th:text="#{footer.quick_contact}">Liên hệ nhanh</h3>
+            <div class="flex items-center gap-3">
+                <a href="https://zalo.me/0584477051" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0068FF] hover:bg-[#0057D9] text-white text-sm font-medium transition-colors">
+                    Zalo 0584477051
+                </a>
+                <a th:href="@{/catalog}"
+                   class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white text-sm font-medium transition-colors"
+                   th:text="#{nav.catalog}">Sản phẩm</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<script>
+    function toggleUserMenu() {
+        var el = document.getElementById('userMenuDropdown');
+        if (el) el.classList.toggle('hidden');
+    }
+    function toggleMobileMenu() {
+        var el = document.getElementById('mobileMenuPanel');
+        if (el) el.classList.toggle('hidden');
+    }
+    document.addEventListener('click', function (e) {
+        var menu = document.getElementById('userMenuDropdown');
+        if (menu && !menu.classList.contains('hidden')) {
+            if (!e.target.closest('#userMenuDropdown') && !e.target.closest('button[onclick="toggleUserMenu()"]')) {
+                menu.classList.add('hidden');
+            }
+        }
+    });
+</script>
+<script th:src="@{/js/store-ui.js}"></script>
+</body>
+</html>

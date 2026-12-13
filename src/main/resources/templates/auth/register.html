@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-lg mx-auto px-4 py-10">
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-lg overflow-hidden">
+        <div class="bg-[#0B1120] text-white px-6 py-5 border-b border-slate-800">
+            <p class="text-[11px] font-bold uppercase tracking-widest text-sky-400">DEVHOBBY GUNDAM STORE</p>
+            <h1 class="font-display text-2xl font-extrabold uppercase mt-1" th:text="#{auth.register}">Đăng ký</h1>
+        </div>
+
+        <form th:action="@{/auth/register}" th:object="${registerForm}" method="post" class="p-6 space-y-4">
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Username *</label>
+                <input type="text" th:field="*{username}" placeholder="khachhang01"
+                       class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('username')}" th:errors="*{username}"></small>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Mật khẩu *</label>
+                <input type="password" th:field="*{password}" placeholder="Tối thiểu 6 ký tự"
+                       class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('password')}" th:errors="*{password}"></small>
+            </div>
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">Họ tên *</label>
+                <input type="text" th:field="*{fullname}" placeholder="Nguyễn Văn A"
+                       class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('fullname')}" th:errors="*{fullname}"></small>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Email *</label>
+                    <span id="regEmailBadge" class="hidden"></span>
+                </div>
+                <input type="email" th:field="*{email}" placeholder="name@gmail.com"
+                       oninput="validateEmailField(this, 'regEmailBadge')"
+                       class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('email')}" th:errors="*{email}"></small>
+            </div>
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-600">Số điện thoại (VN) *</label>
+                    <span id="regPhoneBadge" class="hidden"></span>
+                </div>
+                <input type="text" th:field="*{phone}" placeholder="0912345678"
+                       oninput="validatePhoneField(this, 'regPhoneBadge')"
+                       class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}"></small>
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3 px-4 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors shadow-sm"
+                    th:text="#{auth.register}">Đăng ký</button>
+
+            <p class="text-xs text-slate-500 text-center pt-2">
+                Đã có tài khoản? <a th:href="@{/auth/login}" class="text-blue-600 font-bold hover:underline" th:text="#{auth.login}">Đăng nhập</a>
+            </p>
+        </form>
+    </div>
+</div>
+</body>
+</html>

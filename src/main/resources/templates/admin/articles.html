@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 8-Tab Admin Sidebar -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-1 lg:sticky lg:top-28">
+            <a th:href="@{/admin/reports}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📊</span><span>Báo cáo &amp; Thống kê</span>
+            </a>
+            <a th:href="@{/admin/invoices}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🧾</span><span>Quản lý Hóa đơn</span>
+            </a>
+            <a th:href="@{/admin/inventory}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🏭</span><span>Quản lý Kho hàng</span>
+            </a>
+            <a th:href="@{/admin/products}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📦</span><span>Quản lý Sản phẩm</span>
+            </a>
+            <a th:href="@{/admin/categories}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🗂️</span><span>Quản lý Danh mục</span>
+            </a>
+            <a th:href="@{/admin/promotions}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>⚡</span><span>Khuyến mãi &amp; Voucher</span>
+            </a>
+            <a th:href="@{/admin/articles}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#0B1120] text-white text-xs font-bold shadow-xs">
+                <span>📰</span><span>Quản lý Bài viết</span>
+            </a>
+            <a th:href="@{/admin/accounts}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>👥</span><span>Quản lý Tài khoản</span>
+            </a>
+        </aside>
+
+        <div class="lg:col-span-9 space-y-6">
+            <!-- Create Article Form -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h1 class="font-display text-lg font-extrabold uppercase text-slate-900">ĐĂNG BÀI VIẾT TIN TỨC GUNPLA</h1>
+                <form th:action="@{/admin/articles/save}" method="post" class="space-y-3">
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input type="text" name="title" required placeholder="Tiêu đề bài viết *"
+                               class="sm:col-span-2 px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold focus:outline-none focus:border-blue-600">
+                        <select name="category" class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                            <option value="Hàng mới về">Hàng mới về</option>
+                            <option value="Sắp mở bán">Sắp mở bán</option>
+                            <option value="Pre Order">Pre Order</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <input type="text" name="excerpt" required placeholder="Tóm tắt ngắn hiển thị ở thẻ tin tức *"
+                               class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600">
+                        <input type="text" name="image" placeholder="Đường dẫn ảnh (VD: /images/hero-gundam-hangar.jpg)"
+                               class="px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600">
+                    </div>
+                    <textarea name="content" rows="3" required placeholder="Nội dung chi tiết bài viết *"
+                              class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600"></textarea>
+                    <div class="flex justify-end">
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold uppercase">
+                            + Đăng bài viết
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Articles Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div th:each="a : ${articles}" class="bg-white rounded-2xl border border-slate-200 p-4 shadow-xs flex gap-4 items-start">
+                    <img th:src="@{${a.image}}" th:alt="${a.title}"
+                         class="w-24 h-20 rounded-xl object-cover bg-slate-100 shrink-0"
+                         onerror="this.src='/images/hero-gundam-hangar.jpg'">
+                    <div class="flex-1 min-w-0">
+                        <div class="text-[10px] font-extrabold uppercase text-blue-600" th:text="${a.category} + ' · ' + ${a.date}">Tag · Date</div>
+                        <a th:href="@{/news/article(id=${a.id})}" class="font-bold text-sm text-slate-900 hover:text-blue-600 line-clamp-2 mt-0.5 block" th:text="${a.title}">Title</a>
+                        <p class="text-xs text-slate-500 line-clamp-2 mt-1" th:text="${a.excerpt}">Excerpt</p>
+                        <div class="mt-2.5 flex items-center justify-between">
+                            <a th:href="@{/news/article(id=${a.id})}" class="text-[11px] font-bold text-blue-600 hover:underline">Xem bài</a>
+                            <form th:action="@{/admin/articles/delete}" method="post">
+                                <input type="hidden" name="id" th:value="${a.id}">
+                                <button type="submit" class="px-2.5 py-1 rounded-lg bg-red-50 hover:bg-red-100 text-red-700 text-[11px] font-extrabold">
+                                    Xóa
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

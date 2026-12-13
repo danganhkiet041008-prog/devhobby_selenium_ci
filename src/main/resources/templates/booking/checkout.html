@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <div class="flex items-center gap-2.5">
+        <span class="w-1.5 h-7 bg-blue-600 rounded-full"></span>
+        <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-slate-900">
+            Xác nhận đặt mua &amp; Thanh toán
+        </h1>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- Left: Checkout Form -->
+        <form th:action="@{/checkout}" th:object="${checkoutForm}" method="post"
+              class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-5">
+            <div th:if="${#fields.hasErrors('*')}"
+                 class="bg-red-50 border border-red-300 text-red-800 px-4 py-3 rounded-xl text-sm font-medium">
+                Vui lòng kiểm tra lại thông tin đặt hàng bên dưới (Số điện thoại / Email / Địa chỉ).
+            </div>
+
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2 pb-2 border-b border-slate-100">
+                <span class="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center text-[10px]">1</span>
+                <span>THÔNG TIN GIAO HÀNG &amp; LIÊN HỆ</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Họ và tên người nhận *</label>
+                    <input type="text" th:field="*{receiverName}" placeholder="Nguyễn Hoàng Nam"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                    <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('receiverName')}" th:errors="*{receiverName}"></small>
+                </div>
+
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-bold text-slate-700">Số điện thoại *</label>
+                        <span id="checkoutPhoneBadge" class="hidden"></span>
+                    </div>
+                    <input type="text" th:field="*{receiverPhone}" placeholder="0912345678"
+                           oninput="validatePhoneField(this, 'checkoutPhoneBadge')"
+                           class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                    <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('receiverPhone')}" th:errors="*{receiverPhone}"></small>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold text-slate-700">Email nhận thông báo đơn</label>
+                    <span id="checkoutEmailBadge" class="hidden"></span>
+                </div>
+                <input type="email" th:field="*{receiverEmail}" placeholder="name@gmail.com"
+                       oninput="validateEmailField(this, 'checkoutEmailBadge')"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('receiverEmail')}" th:errors="*{receiverEmail}"></small>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Địa chỉ nhận hàng *</label>
+                <div class="mt-3 rounded-xl overflow-hidden border border-slate-200">
+                    <div class="bg-slate-50 px-3 py-1.5 border-b border-slate-200 flex items-center justify-between text-[11px] font-bold text-slate-600">
+                        <span>🗺️ Bản đồ giao hàng (DEVHOBBY Hangar → Địa chỉ nhận)</span>
+                        <span id="checkoutMapStatus" class="text-blue-600">Quy Nhơn, Gia Lai</span>
+                    </div>
+                    <div id="checkoutLeafletMap" class="h-44 w-full z-0"></div>
+                </div>
+                <div class="flex gap-2">
+                    <input id="checkoutAddressInput" type="text" th:field="*{shippingAddress}" placeholder="Số nhà, đường, phường/xã, tỉnh/thành..."
+                           class="flex-1 px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                    <button type="button" onclick="fillDemoAddress()"
+                            class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold whitespace-nowrap">
+                        📍 Vị trí của tôi
+                    </button>
+                </div>
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('shippingAddress')}" th:errors="*{shippingAddress}"></small>
+            </div>
+
+            <div class="text-xs font-extrabold uppercase tracking-wider text-slate-800 flex items-center gap-2 pt-2 pb-2 border-b border-slate-100">
+                <span class="w-5 h-5 rounded-full bg-blue-600 text-white inline-flex items-center justify-center text-[10px]">2</span>
+                <span>PHƯƠNG THỨC THANH TOÁN</span>
+            </div>
+
+            <div>
+                <select th:field="*{paymentMethod}" onchange="toggleQrPreview(this.value)"
+                        class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500 bg-white font-semibold">
+                    <option value="COD">Thanh toán khi nhận hàng (COD)</option>
+                    <option value="VIETQR_BIDV">Chuyển khoản nhanh VietQR BIDV</option>
+                </select>
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('paymentMethod')}" th:errors="*{paymentMethod}"></small>
+            </div>
+
+            <input id="checkoutVoucherHidden" type="hidden" th:field="*{voucherCode}">
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Ghi chú cho shop</label>
+                <textarea th:field="*{note}" rows="2" placeholder="VD: Kiểm tra runner nguyên seal, gọi trước khi giao..."
+                          class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500"></textarea>
+                <small class="text-xs text-red-600 font-medium block mt-1" th:if="${#fields.hasErrors('note')}" th:errors="*{note}"></small>
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 px-6 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm transition-colors shadow-sm">
+                ✓ ĐẶT HÀNG NGAY
+            </button>
+        </form>
+
+        <!-- Right: Order Summary, Voucher & VietQR BIDV -->
+        <div class="lg:col-span-5 space-y-5">
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h2 class="font-display text-base font-extrabold uppercase text-slate-900">ĐƠN HÀNG CỦA BẠN</h2>
+                <div class="space-y-3 max-h-60 overflow-y-auto pr-1">
+                    <div th:each="it : ${cartItems}" class="flex items-center justify-between gap-3 text-sm">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <img th:src="@{${it.image != null ? it.image : '/images/logo.png'}}" class="w-11 h-11 rounded-lg object-cover border border-slate-200 shrink-0">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 text-xs truncate" th:text="${it.productName}">Sản phẩm</div>
+                                <div class="text-[11px] text-slate-500" th:text="'SL: ' + ${it.quantity}">SL: 1</div>
+                            </div>
+                        </div>
+                        <strong class="font-mono-num text-xs text-slate-900 shrink-0"
+                                th:text="${#numbers.formatDecimal(it.subtotal, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</strong>
+                    </div>
+                </div>
+
+                <!-- Voucher Apply Box -->
+                <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-700">⚡ MÃ FLASH SALE / VOUCHER</div>
+                    <div class="flex gap-2">
+                        <input id="checkoutVoucherInput" type="text" th:value="${checkoutForm.voucherCode}"
+                               placeholder="DEVHOBBY100 / GUNDAM50"
+                               class="flex-1 px-3 py-1.5 text-xs border border-slate-300 rounded-lg uppercase bg-white">
+                        <button type="button" onclick="applyCheckoutVoucher()"
+                                class="px-3 py-1.5 rounded-lg bg-[#0B1120] text-white text-xs font-bold">Áp dụng</button>
+                    </div>
+                    <div class="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                        <button type="button" onclick="applyCheckoutVoucher('DEVHOBBY100')" class="px-2 py-1 rounded bg-white border border-slate-200 hover:border-blue-400">DEVHOBBY100 (-100k)</button>
+                        <button type="button" onclick="applyCheckoutVoucher('GUNDAM50')" class="px-2 py-1 rounded bg-white border border-slate-200 hover:border-blue-400">GUNDAM50 (-50k)</button>
+                        <button type="button" onclick="applyCheckoutVoucher('FLASH-RGHINU')" class="px-2 py-1 rounded bg-amber-50 border border-amber-200 text-amber-800">FLASH-RGHINU (-13%)</button>
+                    </div>
+                </div>
+
+                <div class="border-t border-slate-200 pt-3 space-y-2 text-xs">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Tạm tính</span>
+                        <span class="font-mono-num font-bold text-slate-900" th:text="${#numbers.formatDecimal(cartTotal, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</span>
+                    </div>
+                    <div class="flex justify-between text-emerald-700">
+                        <span>Phí vận chuyển</span>
+                        <span class="font-bold">Miễn phí</span>
+                    </div>
+                    <div id="checkoutDiscountLine" class="flex justify-between text-amber-700 font-semibold" th:classappend="${voucherDiscount == null or voucherDiscount <= 0} ? 'hidden'">
+                        <span>Giảm giá Voucher</span>
+                        <span id="checkoutDiscountAmt" class="font-mono-num font-bold" th:text="'-' + ${#numbers.formatDecimal(voucherDiscount != null ? voucherDiscount : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">-0đ</span>
+                    </div>
+                    <div class="flex justify-between items-baseline text-base pt-2 border-t border-dashed border-slate-300">
+                        <span class="font-bold text-slate-900">Cần thanh toán:</span>
+                        <strong id="checkoutFinalTotal" class="font-mono-num text-xl font-extrabold text-red-600"
+                                th:text="${#numbers.formatDecimal(finalTotal != null ? finalTotal : cartTotal, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</strong>
+                    </div>
+                </div>
+            </div>
+
+            <!-- VietQR BIDV Card -->
+            <div id="vietqrCard" class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs space-y-4">
+                <h2 class="font-display text-sm font-extrabold uppercase text-slate-900">Thông tin chuyển khoản VietQR BIDV</h2>
+                <div class="flex items-center gap-4 flex-wrap">
+                    <img th:src="@{${bank.qrImage}}" alt="QR BIDV" class="w-32 h-32 rounded-xl border border-slate-200 object-contain shrink-0">
+                    <div class="text-xs text-slate-700 space-y-1.5 flex-1 min-w-[180px]">
+                        <div>Ngân hàng: <strong class="text-slate-900" th:text="${bank.name}">BIDV</strong></div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span>STK: <strong class="font-mono-num text-blue-700" th:text="${bank.account}">5811768908</strong></span>
+                            <button type="button"
+                                    th:attr="data-copy=${bank.account}"
+                                    onclick="copyText(this.dataset.copy)"
+                                    class="text-[11px] font-bold text-blue-600 hover:underline">Sao chép</button>
+                        </div>
+                        <div>Chủ TK: <strong class="text-slate-900" th:text="${bank.holder}">LE THANH HAI</strong></div>
+                        <div class="text-[11px] text-slate-500" th:text="${bank.branch}">CN PHU TAI PGD PHU MY</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function fillDemoAddress() {
+            const el = document.getElementById('checkoutAddressInput');
+            if (el) {
+                el.value = 'KĐT Mới An Phú Thịnh, P. Nhơn Bình, TP. Quy Nhơn, Bình Định';
+                showToast('Đã điền nhanh địa chỉ tại Quy Nhơn!');
+            }
+        }
+        function copyText(txt) {
+            navigator.clipboard.writeText(txt).then(() => showToast('Đã sao chép STK: ' + txt));
+        }
+        function toggleQrPreview(method) {
+            const card = document.getElementById('vietqrCard');
+            if (card) card.classList.toggle('ring-2', method === 'VIETQR_BIDV');
+            if (card) card.classList.toggle('ring-blue-500', method === 'VIETQR_BIDV');
+        }
+        async function applyCheckoutVoucher(codeOverride) {
+            const input = document.getElementById('checkoutVoucherInput');
+            const code = (codeOverride !== undefined ? codeOverride : (input ? input.value : '')).trim().toUpperCase();
+            if (input) input.value = code;
+            document.getElementById('checkoutVoucherHidden').value = code;
+
+            const res = await fetch('/api/voucher/validate', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ code })
+            });
+            const data = await res.json();
+            showToast(data.message || 'Đã kiểm tra mã');
+            if (data.valid) {
+                const line = document.getElementById('checkoutDiscountLine');
+                const amt = document.getElementById('checkoutDiscountAmt');
+                const totalEl = document.getElementById('checkoutFinalTotal');
+                const fmt = n => Math.round(n || 0).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+                if (data.discount > 0) {
+                    line.classList.remove('hidden');
+                    amt.textContent = '-' + fmt(data.discount);
+                } else {
+                    line.classList.add('hidden');
+                }
+                totalEl.textContent = fmt(data.finalTotal);
+            }
+        }
+    </script>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let coMap, coMarker;
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('checkoutLeafletMap');
+            if (!el || typeof L === 'undefined') return;
+            coMap = L.map(el).setView([13.7829, 109.2196], 12);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(coMap);
+            coMarker = L.marker([13.7829, 109.2196]).addTo(coMap).bindPopup('<b>DEVHOBBY Hangar</b><br>Quy Nhơn, Gia Lai').openPopup();
+        });
+        const origFillDemo = window.fillDemoAddress;
+        window.fillDemoAddress = function() {
+            if (typeof origFillDemo === 'function') origFillDemo();
+            const addr = document.getElementById('checkoutAddressInput');
+            if (addr && !addr.value.trim()) addr.value = '170 An Dương Vương, Quy Nhơn, Gia Lai';
+            if (coMap && coMarker) {
+                const targetLat = 13.7597, targetLng = 109.2185;
+                coMarker.setLatLng([targetLat, targetLng]).bindPopup('<b>Vị trí giao hàng</b><br>' + (addr ? addr.value : '')).openPopup();
+                coMap.setView([targetLat, targetLng], 13);
+                const st = document.getElementById('checkoutMapStatus');
+                if (st) st.textContent = 'Đã ghim vị trí nhận hàng';
+            }
+        };
+    </script>
+</div>
+</body>
+</html>

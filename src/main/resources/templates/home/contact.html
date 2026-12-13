@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Store Info Card -->
+        <div class="lg:col-span-5 space-y-5">
+            <div class="bg-[#0B1120] text-white rounded-3xl p-6 sm:p-7 border border-slate-800 shadow-lg space-y-5">
+                <div>
+                    <span class="inline-block px-3 py-1 rounded-full bg-blue-600/20 border border-blue-500/30 text-blue-300 text-[11px] font-extrabold uppercase tracking-wider mb-2">
+                        DEVHOBBY GUNDAM STORE
+                    </span>
+                    <h1 class="font-display text-2xl font-extrabold uppercase">LIÊN HỆ &amp; HỖ TRỢ KỸ THUẬT</h1>
+                    <p class="text-xs text-slate-400 mt-1">
+                        Tư vấn chọn kit Gunpla, dụng cụ sơn Tamiya/Gaia, kiểm tra đơn hàng và đặt cọc Pre-order chính hãng.
+                    </p>
+                </div>
+
+                <div class="space-y-3 text-sm">
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-extrabold uppercase text-blue-400">Hotline / Zalo CSKH</div>
+                        <div class="font-mono-num text-lg font-extrabold text-white mt-0.5">0584 477 051</div>
+                        <div class="text-xs text-slate-400">Hỗ trợ 08:30 – 21:30 hằng ngày</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-extrabold uppercase text-emerald-400">Cửa hàng &amp; Kho Hangar</div>
+                        <div class="font-bold text-white mt-0.5">Quy Nhơn Nam · Phù Mỹ, Gia Lai</div>
+                        <div class="text-xs text-slate-400">Giao hàng hỏa tốc nội tỉnh &amp; COD toàn quốc</div>
+                    </div>
+
+                    <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4">
+                        <div class="text-[11px] font-extrabold uppercase text-amber-400">Thanh toán chuyển khoản BIDV</div>
+                        <div class="font-mono-num font-bold text-white mt-0.5">5811768908 · LE THANH HAI</div>
+                        <div class="text-xs text-slate-400">CN PHU TAI PGD PHU MY</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs">
+            <h2 class="font-display text-xl font-extrabold uppercase text-slate-900 mb-1">GỬI YÊU CẦU TƯ VẤN</h2>
+            <p class="text-xs text-slate-500 mb-6">Vui lòng nhập đúng số điện thoại Việt Nam và Email để đội ngũ DEVHOBBY phản hồi nhanh nhất.</p>
+
+            <form th:action="@{/contact}" th:object="${contactForm}" method="post" class="space-y-4">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Họ và tên *</label>
+                        <input type="text" th:field="*{fullName}"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"
+                               placeholder="Nguyễn Văn A">
+                        <p th:if="${#fields.hasErrors('fullName')}" th:errors="*{fullName}" class="text-xs font-bold text-red-600 mt-1"></p>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Số điện thoại (VN) *</label>
+                        <input type="tel" th:field="*{phone}" id="contactPhone"
+                               oninput="if(typeof validatePhoneField==='function') validatePhoneField(this, 'contactPhoneHint')"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono-num focus:outline-none focus:border-blue-600"
+                               placeholder="0912345678">
+                        <div id="contactPhoneHint" class="text-[11px] mt-1 font-semibold text-slate-500">VD: 0912345678 hoặc +84912345678</div>
+                        <p th:if="${#fields.hasErrors('phone')}" th:errors="*{phone}" class="text-xs font-bold text-red-600 mt-1"></p>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Email *</label>
+                    <input type="email" th:field="*{email}" id="contactEmail"
+                           oninput="if(typeof validateEmailField==='function') validateEmailField(this, 'contactEmailHint')"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"
+                           placeholder="name@gmail.com">
+                    <div id="contactEmailHint" class="text-[11px] mt-1 font-semibold text-slate-500">Email nhận phản hồi hỗ trợ</div>
+                    <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="text-xs font-bold text-red-600 mt-1"></p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Chủ đề *</label>
+                    <input type="text" th:field="*{subject}"
+                           class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"
+                           placeholder="Tư vấn kit MGEX / Kiểm tra đơn hàng / Bảo hành part">
+                    <p th:if="${#fields.hasErrors('subject')}" th:errors="*{subject}" class="text-xs font-bold text-red-600 mt-1"></p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1.5">Nội dung tin nhắn *</label>
+                    <textarea th:field="*{message}" rows="4"
+                              class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:border-blue-600"
+                              placeholder="Mô tả chi tiết sản phẩm hoặc câu hỏi của bạn..."></textarea>
+                    <p th:if="${#fields.hasErrors('message')}" th:errors="*{message}" class="text-xs font-bold text-red-600 mt-1"></p>
+                </div>
+
+                <div class="pt-2 flex justify-end">
+                    <button type="submit"
+                            class="px-6 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors">
+                        Gửi liên hệ ngay
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-md mx-auto px-4 py-12">
+
+    <!-- 1. LOGIN CARD -->
+    <div id="loginCard" class="bg-white rounded-2xl border border-slate-200 shadow-sm p-7 space-y-5">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#0B1120] text-blue-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="font-display text-xl font-extrabold uppercase text-slate-900">DEVHOBBY</h1>
+                <p class="text-xs text-slate-500 mt-0.5 leading-relaxed">
+                    Đăng nhập để thanh toán, theo dõi đơn hàng hoặc mở Console nhân viên / Admin.
+                </p>
+            </div>
+        </div>
+
+        <form th:action="@{/auth/login}" th:object="${loginForm}" method="post" class="space-y-4">
+            <div th:if="${#fields.hasGlobalErrors()}"
+                 class="p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold flex items-center gap-2">
+                <span>ⓘ</span>
+                <span th:each="err : ${#fields.globalErrors()}" th:text="${err}">Sai tên đăng nhập hoặc mật khẩu.</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Tên đăng nhập hoặc Email</label>
+                <input type="text" th:field="*{usernameOrEmail}" placeholder="admin / customer1"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <p th:if="${#fields.hasErrors('usernameOrEmail')}" th:errors="*{usernameOrEmail}" class="text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1.5">Mật khẩu</label>
+                <input type="password" th:field="*{password}" placeholder="••••••"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="text-xs text-red-600 mt-1"></p>
+            </div>
+
+            <div class="flex items-center justify-between text-xs font-bold pt-1">
+                <button type="button" onclick="openForgotOtpCard()" class="text-blue-600 hover:underline">Quên mật khẩu?</button>
+                <a th:href="@{/auth/register}" class="text-slate-700 hover:text-blue-600">Chưa có tài khoản? Đăng ký →</a>
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Đăng nhập
+            </button>
+        </form>
+    </div>
+
+    <!-- 2. QUÊN MẬT KHẨU · XÁC THỰC OTP (DB-BACKED) -->
+    <div id="forgotOtpCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-7 space-y-5">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#0B1120] text-amber-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="font-display text-xl font-extrabold uppercase text-slate-900 leading-tight">QUÊN MẬT KHẨU · XÁC THỰC OTP</h2>
+                <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+                    Nhập tên đăng nhập, số điện thoại hoặc email đã đăng ký trong SQL Server để nhận mã OTP đặt lại mật khẩu.
+                </p>
+            </div>
+        </div>
+
+        <div id="otpSentBanner" class="hidden p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-semibold"></div>
+        <div id="otpErrorBanner" class="hidden p-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-semibold"></div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Tên đăng nhập <span class="text-red-500">*</span></label>
+                <input id="otpUsername" type="text" placeholder="admin / customer1"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="block text-xs font-bold text-slate-700">Số điện thoại hoặc Email <span class="text-red-500">*</span></label>
+                    <span id="otpContactValidBadge" class="hidden"></span>
+                </div>
+                <input id="otpContact" type="text" placeholder="0912345678 / email@gmail.com"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <p class="text-[11px] text-slate-400 mt-1">Hỗ trợ SĐT Việt Nam (03/05/07/08/09xx, +84...) hoặc địa chỉ Email đúng chuẩn.</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mã xác thực OTP (6 chữ số) <span class="text-red-500">*</span></label>
+                <div class="flex gap-2">
+                    <input id="otpCodeInput" type="text" maxlength="6" placeholder="• • • • • •"
+                           class="flex-1 px-3.5 py-2.5 text-center font-mono-num tracking-[0.3em] text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                    <button id="sendOtpBtn" type="button" onclick="sendRealOtp()"
+                            class="px-4 py-2.5 rounded-xl bg-[#0B1120] hover:bg-slate-800 text-white text-xs font-bold whitespace-nowrap">
+                        ✈ Gửi mã OTP
+                    </button>
+                </div>
+            </div>
+
+            <div id="otpSimBox" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <div class="font-bold">Hộp thư / SMS mô phỏng (<span id="otpSimTarget"></span>):</div>
+                <div class="mt-1">Mã OTP xác thực của bạn là: <strong id="otpSimCode" class="font-mono-num text-sm text-blue-700"></strong> (Hiệu lực 5 phút)</div>
+            </div>
+
+            <button type="button" onclick="goToResetPassStep()"
+                    class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Tiếp tục đặt lại mật khẩu
+            </button>
+
+            <div class="text-center">
+                <button type="button" onclick="backToLoginCard()" class="text-xs font-bold text-blue-600 hover:underline">
+                    ← Quay lại đăng nhập
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 3. ĐẶT LẠI MẬT KHẨU MỚI -->
+    <div id="resetPasswordCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-7 space-y-5">
+        <div class="flex items-start gap-3">
+            <div class="w-10 h-10 rounded-xl bg-[#0B1120] text-emerald-400 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+                </svg>
+            </div>
+            <div>
+                <h2 class="font-display text-xl font-extrabold uppercase text-slate-900">ĐẶT LẠI MẬT KHẨU MỚI</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Mật khẩu mới sẽ được lưu trực tiếp vào SQL Server.</p>
+            </div>
+        </div>
+
+        <div class="px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-700">
+            Tài khoản đang khôi phục: <strong id="resetUsernameLabel" class="font-mono-num text-slate-900">@admin</strong>
+        </div>
+
+        <div class="space-y-4">
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu mới <span class="text-red-500">*</span></label>
+                <input id="newPass1" type="password" oninput="checkPassRules()" placeholder="••••••••"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+                <div class="flex flex-wrap gap-3 text-[11px] font-semibold mt-1.5 text-slate-400">
+                    <span id="ruleLen">✓ 6-64 ký tự</span>
+                    <span id="ruleMix">✓ Có chữ cái &amp; chữ số</span>
+                    <span id="ruleNoSpace">✓ Không khoảng trắng</span>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">Xác nhận mật khẩu mới <span class="text-red-500">*</span></label>
+                <input id="newPass2" type="password" placeholder="••••••••"
+                       class="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-500">
+            </div>
+
+            <button type="button" onclick="submitRealPasswordReset()"
+                    class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold shadow-sm transition-colors">
+                Xác nhận đặt lại mật khẩu
+            </button>
+
+            <div class="text-center">
+                <button type="button" onclick="openForgotOtpCard()" class="text-xs font-bold text-blue-600 hover:underline">
+                    ← Quay lại xác thực OTP
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openForgotOtpCard() {
+            document.getElementById('loginCard').classList.add('hidden');
+            document.getElementById('resetPasswordCard').classList.add('hidden');
+            document.getElementById('forgotOtpCard').classList.remove('hidden');
+        }
+        function backToLoginCard() {
+            document.getElementById('forgotOtpCard').classList.add('hidden');
+            document.getElementById('resetPasswordCard').classList.add('hidden');
+            document.getElementById('loginCard').classList.remove('hidden');
+        }
+        async function sendRealOtp() {
+            const username = document.getElementById('otpUsername').value.trim();
+            const contact = document.getElementById('otpContact').value.trim();
+            const errBox = document.getElementById('otpErrorBanner');
+            const okBox = document.getElementById('otpSentBanner');
+            errBox.classList.add('hidden');
+            okBox.classList.add('hidden');
+
+            const res = await fetch('/api/auth/send-otp', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ username, contact })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                errBox.textContent = '⚠ ' + (data.message || 'Không thể gửi OTP');
+                errBox.classList.remove('hidden');
+                return;
+            }
+            okBox.textContent = '✓ ' + data.message;
+            okBox.classList.remove('hidden');
+            document.getElementById('otpSimTarget').textContent = data.maskedTarget;
+            document.getElementById('otpSimCode').textContent = data.otpPreview;
+            document.getElementById('otpSimBox').classList.remove('hidden');
+            document.getElementById('otpCodeInput').value = data.otpPreview;
+        }
+        function goToResetPassStep() {
+            const otp = document.getElementById('otpCodeInput').value.trim();
+            if (otp.length !== 6) {
+                showToast('Vui lòng nhập đủ 6 chữ số mã OTP');
+                return;
+            }
+            document.getElementById('resetUsernameLabel').textContent = '@' + document.getElementById('otpUsername').value.trim();
+            document.getElementById('forgotOtpCard').classList.add('hidden');
+            document.getElementById('resetPasswordCard').classList.remove('hidden');
+        }
+        function checkPassRules() {
+            const p = document.getElementById('newPass1').value;
+            document.getElementById('ruleLen').className = (p.length >= 6 && p.length <= 64) ? 'text-emerald-600' : 'text-slate-400';
+            document.getElementById('ruleMix').className = (/[a-zA-Z]/.test(p) && /[0-9]/.test(p)) ? 'text-emerald-600' : 'text-slate-400';
+            document.getElementById('ruleNoSpace').className = (!/\s/.test(p) && p.length > 0) ? 'text-emerald-600' : 'text-slate-400';
+        }
+        async function submitRealPasswordReset() {
+            const otp = document.getElementById('otpCodeInput').value.trim();
+            const p1 = document.getElementById('newPass1').value;
+            const p2 = document.getElementById('newPass2').value;
+            if (p1 !== p2) {
+                showToast('Mật khẩu xác nhận không khớp.');
+                return;
+            }
+            const res = await fetch('/api/auth/reset-password', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                credentials: 'same-origin',
+                body: JSON.stringify({ otp: otp, newPassword: p1 })
+            });
+            const data = await res.json();
+            if (!data.ok) {
+                showToast(data.message || 'Lỗi đặt lại mật khẩu');
+                return;
+            }
+            showToast(data.message);
+            backToLoginCard();
+        }
+    </script>
+</div>
+</body>
+</html>

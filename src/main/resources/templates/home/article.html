@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="mb-5">
+        <a th:href="@{/news}" class="inline-flex items-center gap-1.5 text-xs font-bold text-slate-600 hover:text-blue-600">
+            ← Quay lại Tin tức Hot
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Main Article -->
+        <article class="lg:col-span-8 bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-xs">
+            <div class="aspect-[16/9] bg-slate-900 overflow-hidden relative">
+                <img th:src="@{${article.image}}" th:alt="${article.title}"
+                     class="w-full h-full object-cover"
+                     onerror="this.src='/images/hero-gundam-hangar.jpg'">
+                <span class="absolute top-4 left-4 px-3 py-1 rounded-full bg-blue-600 text-white text-xs font-extrabold uppercase tracking-wider"
+                      th:text="${article.category}">Hàng mới về</span>
+            </div>
+
+            <div class="p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center gap-3 text-xs text-slate-500 font-semibold">
+                    <span class="text-blue-600 font-extrabold uppercase" th:text="${article.category}">Hàng mới về</span>
+                    <span>·</span>
+                    <span class="font-mono-num" th:text="${article.date}">15/04/2026</span>
+                    <span>·</span>
+                    <span>DEVHOBBY Editorial</span>
+                </div>
+
+                <h1 class="font-display text-2xl sm:text-3xl font-extrabold text-slate-900 leading-tight"
+                    th:text="${article.title}">Tiêu đề bài viết</h1>
+
+                <p class="text-sm sm:text-base font-semibold text-slate-700 bg-slate-50 border-l-4 border-blue-600 px-4 py-3 rounded-r-xl"
+                   th:text="${article.excerpt}">Tóm tắt bài viết</p>
+
+                <div class="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line"
+                     th:text="${article.content}">Nội dung chi tiết bài viết...</div>
+
+                <div class="pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4 bg-slate-50 -mx-6 -mb-6 sm:-mx-8 sm:-mb-8 px-6 sm:px-8 py-5 mt-6">
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase text-slate-500">Giá dự kiến / Niêm yết</div>
+                        <div class="font-mono-num text-xl font-extrabold text-red-600"
+                             th:text="${article.estimatedPrice != null ? #numbers.formatDecimal(article.estimatedPrice, 0, 'POINT', 0, 'COMMA') + 'đ' : 'Liên hệ'}">
+                            5.890.000đ
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap gap-2.5">
+                        <a th:href="@{/catalog}"
+                           class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-extrabold transition-colors">
+                            Xem kho hàng sẵn
+                        </a>
+                        <a th:href="@{/preorder(product=${article.title})}"
+                           class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold uppercase tracking-wider shadow-sm transition-colors">
+                            ⚡ Đặt gạch / Pre-Order Slot
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- Sidebar More Articles -->
+        <aside class="lg:col-span-4 space-y-4">
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-4">
+                <h2 class="font-display text-sm font-extrabold uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-3">
+                    TIN TỨC LIÊN QUAN
+                </h2>
+                <div class="space-y-3.5">
+                    <a th:each="m : ${moreArticles}" th:if="${m.id != article.id}"
+                       th:href="@{/news/article(id=${m.id})}"
+                       class="flex items-start gap-3 group">
+                        <img th:src="@{${m.image}}" th:alt="${m.title}"
+                             class="w-20 h-14 object-cover rounded-xl bg-slate-100 shrink-0"
+                             onerror="this.src='/images/hero-gundam-hangar.jpg'">
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-extrabold text-blue-600 uppercase" th:text="${m.category}">Tag</div>
+                            <div class="text-xs font-bold text-slate-800 group-hover:text-blue-600 line-clamp-2" th:text="${m.title}">Title</div>
+                            <div class="text-[11px] font-mono-num text-slate-400 mt-0.5" th:text="${m.date}">Date</div>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </aside>
+    </div>
+
+</div>
+</body>
+</html>

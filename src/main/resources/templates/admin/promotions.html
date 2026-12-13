@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <!-- 8-Tab Admin Sidebar -->
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-1 lg:sticky lg:top-28">
+            <a th:href="@{/admin/reports}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📊</span><span>Báo cáo &amp; Thống kê</span>
+            </a>
+            <a th:href="@{/admin/invoices}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🧾</span><span>Quản lý Hóa đơn</span>
+            </a>
+            <a th:href="@{/admin/inventory}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🏭</span><span>Quản lý Kho hàng</span>
+            </a>
+            <a th:href="@{/admin/products}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📦</span><span>Quản lý Sản phẩm</span>
+            </a>
+            <a th:href="@{/admin/categories}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🗂️</span><span>Quản lý Danh mục</span>
+            </a>
+            <a th:href="@{/admin/promotions}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#0B1120] text-white text-xs font-bold shadow-xs">
+                <span>⚡</span><span>Khuyến mãi &amp; Voucher</span>
+            </a>
+            <a th:href="@{/admin/articles}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📰</span><span>Quản lý Bài viết</span>
+            </a>
+            <a th:href="@{/admin/accounts}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>👥</span><span>Quản lý Tài khoản</span>
+            </a>
+        </aside>
+
+        <div class="lg:col-span-9 space-y-6">
+            <!-- Create Promotion Form -->
+            <div class="bg-white rounded-2xl border border-slate-200 p-6 shadow-xs">
+                <h1 class="font-display text-lg font-extrabold uppercase text-slate-900 mb-4">THÊM MÃ KHUYẾN MÃI &amp; FLASH SALE</h1>
+                <form th:action="@{/admin/promotions/save}" method="post" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+                    <input type="text" name="code" required placeholder="Mã (VD: GUNPLA200)"
+                           class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-mono-num uppercase focus:outline-none focus:border-blue-600">
+                    <select name="type" class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs font-bold bg-white">
+                        <option value="Mã Voucher">Mã Voucher</option>
+                        <option value="Flash Sale SP">Flash Sale SP</option>
+                    </select>
+                    <input type="text" name="discountLabel" required placeholder="Mức giảm (VD: -100.000đ)"
+                           class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600">
+                    <input type="text" name="title" required placeholder="Mô tả chương trình"
+                           class="px-3.5 py-2 rounded-xl border border-slate-300 text-xs focus:outline-none focus:border-blue-600">
+                    <div class="flex gap-2">
+                        <input type="date" name="expiresAt" value="2026-12-31" required
+                               class="flex-1 px-3 py-2 rounded-xl border border-slate-300 text-xs">
+                        <button type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold shrink-0">
+                            + Tạo
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Promotions List -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <h2 class="font-display text-base font-extrabold uppercase text-slate-900">DANH SÁCH MÃ ƯU ĐÃI ĐANG LƯU HÀNH</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3">MÃ CODE</th>
+                            <th class="px-4 py-3">LOẠI</th>
+                            <th class="px-4 py-3">GIÁ TRỊ</th>
+                            <th class="px-4 py-3">MÔ TẢ</th>
+                            <th class="px-4 py-3">HẾT HẠN</th>
+                            <th class="px-4 py-3">TRẠNG THÁI</th>
+                            <th class="px-5 py-3 text-right">BẬT/TẮT</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                        <tr th:each="promo : ${promotions}" class="hover:bg-slate-50/70">
+                            <td class="px-5 py-3.5 font-mono-num font-extrabold text-blue-700" th:text="${promo.code}">DEVHOBBY100</td>
+                            <td class="px-4 py-3.5 text-xs font-bold text-slate-600" th:text="${promo.type}">Mã Voucher</td>
+                            <td class="px-4 py-3.5 font-mono-num font-extrabold text-red-600" th:text="${promo.discountLabel}">-100.000đ</td>
+                            <td class="px-4 py-3.5 text-xs text-slate-700" th:text="${promo.title}">Mô tả</td>
+                            <td class="px-4 py-3.5 font-mono-num text-xs text-slate-500" th:text="${promo.expiresAt}">2026-12-31</td>
+                            <td class="px-4 py-3.5">
+                                <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                                      th:classappend="${promo.active} ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'"
+                                      th:text="${promo.active ? 'Đang bật' : 'Tạm tắt'}">Đang bật</span>
+                            </td>
+                            <td class="px-5 py-3.5 text-right">
+                                <form th:action="@{/admin/promotions/toggle}" method="post">
+                                    <input type="hidden" name="code" th:value="${promo.code}">
+                                    <button type="submit" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-extrabold text-slate-800">
+                                        Đổi trạng thái
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

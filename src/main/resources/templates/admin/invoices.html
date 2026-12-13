@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Admin Nav Tabs -->
+    <div class="bg-[#0B1120] text-white rounded-2xl p-4 flex items-center justify-between flex-wrap gap-3 shadow-sm">
+        <div>
+            <p class="text-[10px] font-bold uppercase tracking-widest text-red-400">ADMIN CONSOLE</p>
+            <h1 class="font-display text-xl font-extrabold uppercase">Quản lý hóa đơn</h1>
+        </div>
+        <div class="flex items-center gap-2 flex-wrap text-xs font-bold">
+            <a th:href="@{/admin/categories}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Loại sản phẩm</a>
+            <a th:href="@{/admin/products}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Sản phẩm</a>
+            <a th:href="@{/admin/accounts}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Tài khoản</a>
+            <a th:href="@{/admin/invoices}" class="px-3.5 py-2 rounded-xl bg-blue-600 text-white">Hóa đơn</a>
+            <a th:href="@{/admin/reports}" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">Thống kê</a>
+        </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="flex items-center gap-2 flex-wrap text-xs font-bold">
+        <a th:href="@{/admin/invoices}" class="px-3.5 py-1.5 rounded-xl border transition-colors"
+           th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'">Tất cả</a>
+        <a th:href="@{/admin/invoices(status='NEW')}" class="px-3.5 py-1.5 rounded-xl border transition-colors"
+           th:classappend="${selectedStatus == 'NEW'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'">NEW</a>
+        <a th:href="@{/admin/invoices(status='CONFIRMED')}" class="px-3.5 py-1.5 rounded-xl border transition-colors"
+           th:classappend="${selectedStatus == 'CONFIRMED'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'">CONFIRMED</a>
+        <a th:href="@{/admin/invoices(status='DONE')}" class="px-3.5 py-1.5 rounded-xl border transition-colors"
+           th:classappend="${selectedStatus == 'DONE'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'">DONE</a>
+        <a th:href="@{/admin/invoices(status='CANCELLED')}" class="px-3.5 py-1.5 rounded-xl border transition-colors"
+           th:classappend="${selectedStatus == 'CANCELLED'} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200'">CANCELLED</a>
+    </div>
+
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="px-5 py-3.5">ID</th>
+                    <th class="px-5 py-3.5">Tài khoản</th>
+                    <th class="px-5 py-3.5">Ngày lập</th>
+                    <th class="px-5 py-3.5">Địa chỉ</th>
+                    <th class="px-5 py-3.5">Trạng thái</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                <tr th:each="inv : ${invoices}" class="hover:bg-slate-50/70">
+                    <td class="px-5 py-3.5 font-mono-num font-bold text-slate-900">
+                        <a th:href="@{/orders/{id}(id=${inv.id})}" class="text-blue-600 hover:underline" th:text="'#' + ${inv.id}">#1</a>
+                    </td>
+                    <td class="px-5 py-3.5 font-medium text-slate-800" th:text="${inv.username}">customer1</td>
+                    <td class="px-5 py-3.5 font-mono-num text-slate-600" th:text="${inv.invoiceDate}">2026-12-12</td>
+                    <td class="px-5 py-3.5 text-slate-600" th:text="${inv.shippingAddress}">Địa chỉ</td>
+                    <td class="px-5 py-3.5">
+                        <form th:action="@{/admin/invoices/{id}/status(id=${inv.id})}" method="post" class="flex items-center gap-2">
+                            <select name="status" class="px-3 py-1.5 border border-slate-300 rounded-lg text-xs font-bold">
+                                <option value="NEW" th:selected="${inv.status == 'NEW'}">NEW</option>
+                                <option value="CONFIRMED" th:selected="${inv.status == 'CONFIRMED'}">CONFIRMED</option>
+                                <option value="DONE" th:selected="${inv.status == 'DONE'}">DONE</option>
+                                <option value="CANCELLED" th:selected="${inv.status == 'CANCELLED'}">CANCELLED</option>
+                            </select>
+                            <button type="submit"
+                                    class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-bold transition-colors">
+                                Lưu
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>

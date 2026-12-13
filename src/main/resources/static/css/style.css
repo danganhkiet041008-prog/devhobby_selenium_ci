@@ -1,0 +1,43 @@
+@layer base {
+  body {
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    background-color: #f8fafc;
+    color: #0f172a;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Montserrat', 'Be Vietnam Pro', sans-serif;
+    letter-spacing: -0.015em;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.mega-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.mega-scroll::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+.mega-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+/* Mega menu hover support */
+.mega-trigger:hover .mega-panel,
+.mega-trigger:focus-within .mega-panel {
+  display: block;
+}

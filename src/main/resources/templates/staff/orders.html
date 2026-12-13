@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+
+    <!-- Staff Header + Tabs -->
+    <div class="bg-[#0B1120] text-white rounded-3xl p-6 border border-slate-800 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <span class="inline-block px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider mb-1.5">
+                BÀN LÀM VIỆC STAFF
+            </span>
+            <h1 class="font-display text-xl sm:text-2xl font-extrabold uppercase">XỬ LÝ ĐƠN HÀNG &amp; VẬN ĐƠN</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <a th:href="@{/staff/orders}"
+               class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-extrabold">
+                🧾 Xử lý đơn hàng
+            </a>
+            <a th:href="@{/staff/inventory}"
+               class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-extrabold">
+                📦 Kiểm tra &amp; Nhập kho
+            </a>
+        </div>
+    </div>
+
+    <!-- Status Filter Pills -->
+    <div class="flex flex-wrap items-center gap-2">
+        <a th:href="@{/staff/orders}"
+           class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border"
+           th:classappend="${selectedStatus == null or selectedStatus == ''} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+            Tất cả
+        </a>
+        <a th:each="st : ${ {'NEW','CONFIRMED','DONE','CANCELLED'} }"
+           th:href="@{/staff/orders(status=${st})}"
+           th:text="${st}"
+           class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border"
+           th:classappend="${selectedStatus == st} ? 'bg-blue-600 text-white border-blue-600' : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'">
+        </a>
+    </div>
+
+    <!-- Orders Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                <tr>
+                    <th class="px-5 py-3.5">MÃ ĐƠN</th>
+                    <th class="px-4 py-3.5">KHÁCH HÀNG</th>
+                    <th class="px-4 py-3.5">NGÀY ĐẶT</th>
+                    <th class="px-4 py-3.5">ĐỊA CHỈ &amp; GHI CHÚ</th>
+                    <th class="px-4 py-3.5">TRẠNG THÁI</th>
+                    <th class="px-5 py-3.5 text-right">CẬP NHẬT NHANH</th>
+                </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                <tr th:if="${#lists.isEmpty(invoices)}">
+                    <td colspan="6" class="px-6 py-10 text-center text-sm text-slate-400">Không có đơn hàng nào khớp bộ lọc.</td>
+                </tr>
+                <tr th:each="inv : ${invoices}" class="hover:bg-slate-50/70">
+                    <td class="px-5 py-4 font-mono-num font-extrabold text-slate-900" th:text="'#' + ${inv.id}">#1</td>
+                    <td class="px-4 py-4 font-bold text-slate-800" th:text="'@' + ${inv.username}">@user</td>
+                    <td class="px-4 py-4 font-mono-num text-xs text-slate-600" th:text="${inv.invoiceDate}">2026-12-12</td>
+                    <td class="px-4 py-4 max-w-xs">
+                        <div class="text-xs font-semibold text-slate-800 truncate" th:text="${inv.shippingAddress}">Địa chỉ</div>
+                        <div class="text-[11px] text-slate-500 truncate" th:text="${inv.note}">Ghi chú</div>
+                    </td>
+                    <td class="px-4 py-4">
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-extrabold"
+                              th:classappend="${inv.status == 'DONE'} ? 'bg-emerald-100 text-emerald-700' :
+                                              (${inv.status == 'CONFIRMED'} ? 'bg-blue-100 text-blue-700' :
+                                              (${inv.status == 'CANCELLED'} ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'))"
+                              th:text="${inv.status}">NEW</span>
+                    </td>
+                    <td class="px-5 py-4 text-right">
+                        <form th:action="@{/staff/orders/{id}/status(id=${inv.id})}" method="post" class="inline-flex items-center gap-1.5">
+                            <select name="status" class="px-2.5 py-1.5 rounded-lg border border-slate-300 text-xs font-bold bg-white">
+                                <option value="NEW" th:selected="${inv.status == 'NEW'}">NEW</option>
+                                <option value="CONFIRMED" th:selected="${inv.status == 'CONFIRMED'}">CONFIRMED</option>
+                                <option value="DONE" th:selected="${inv.status == 'DONE'}">DONE</option>
+                                <option value="CANCELLED" th:selected="${inv.status == 'CANCELLED'}">CANCELLED</option>
+                            </select>
+                            <button type="submit" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-xs font-extrabold">
+                                Lưu
+                            </button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

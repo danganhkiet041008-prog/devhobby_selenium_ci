@@ -1,0 +1,16 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="DEVHOBBY Selenium Suite" verbose="1">
+  <listeners>
+    <listener class-name="com.devhobby.selenium.core.TestListener"/>
+  </listeners>
+
+  <!-- Chạy toàn bộ: mvn test | Chỉ smoke: mvn test -Dgroups=smoke -->
+  <test name="UI tests - Chrome">
+    <classes>
+      <class name="com.devhobby.selenium.tests.HomePageTest"/>
+      <class name="com.devhobby.selenium.tests.CatalogTest"/>
+      <class name="com.devhobby.selenium.tests.CartTest"/>
+      <class name="com.devhobby.selenium.tests.LoginTest"/>
+    </classes>
+  </test>
+</suite>

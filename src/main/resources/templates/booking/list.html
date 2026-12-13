@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-2.5">
+            <span class="w-1.5 h-7 bg-blue-600 rounded-full"></span>
+            <h1 class="font-display text-2xl font-extrabold uppercase tracking-tight text-slate-900" th:text="#{nav.orders}">Đơn hàng</h1>
+        </div>
+        <a th:href="@{/catalog}" class="text-sm font-semibold text-blue-600 hover:text-blue-700" th:text="#{home.all_products}">Khám phá kho kit</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-8">
+            <div th:if="${#lists.isEmpty(invoices)}" class="bg-white rounded-2xl border border-slate-200 p-12 text-center space-y-3 shadow-xs">
+                <p class="text-slate-500 font-medium">Bạn chưa có đơn hàng nào trong tài khoản này.</p>
+                <a th:href="@{/catalog}" class="inline-flex items-center px-5 py-2.5 rounded-xl bg-blue-600 text-white text-sm font-bold" th:text="#{nav.catalog}">Khám phá sản phẩm</a>
+            </div>
+
+            <div th:if="${!#lists.isEmpty(invoices)}" class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-xs font-bold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">Mã HĐ</th>
+                            <th class="px-4 py-3.5">Ngày lập</th>
+                            <th class="px-4 py-3.5 text-center">SL</th>
+                            <th class="px-4 py-3.5 text-right">Tổng tiền</th>
+                            <th class="px-4 py-3.5">Trạng thái</th>
+                            <th class="px-4 py-3.5">Địa chỉ</th>
+                            <th class="px-5 py-3.5 text-right">Thao tác</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                        <tr th:each="inv : ${invoices}" class="hover:bg-slate-50/70">
+                            <td class="px-5 py-4 font-mono-num font-bold text-slate-900" th:text="'#' + ${inv.id}">#1</td>
+                            <td class="px-4 py-4 font-mono-num text-xs text-slate-600" th:text="${inv.invoiceDate}">2026-12-12</td>
+                            <td class="px-4 py-4 text-center font-mono-num font-bold text-slate-700"
+                                th:text="${orderQuantities != null and orderQuantities[inv.id] != null ? orderQuantities[inv.id] : 1}">1</td>
+                            <td class="px-4 py-4 text-right font-mono-num font-extrabold text-red-600"
+                                th:text="${#numbers.formatDecimal(orderTotals != null and orderTotals[inv.id] != null ? orderTotals[inv.id] : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-4 py-4">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold font-mono-num"
+                                      th:classappend="${inv.status == 'DONE'} ? 'bg-emerald-50 text-emerald-700' : (${inv.status == 'CANCELLED'} ? 'bg-red-50 text-red-700' : (${inv.status == 'CONFIRMED'} ? 'bg-blue-50 text-blue-700' : 'bg-amber-50 text-amber-700'))"
+                                      th:text="${inv.status}">NEW</span>
+                            </td>
+                            <td class="px-4 py-4 text-xs text-slate-600 max-w-[160px] truncate" th:text="${inv.shippingAddress}">Địa chỉ</td>
+                            <td class="px-5 py-4 text-right whitespace-nowrap space-x-1.5">
+                                <button type="button" th:attr="data-addr=${inv.shippingAddress},data-id=${inv.id}"
+                                        onclick="focusOrderOnMap(this.getAttribute('data-id'), this.getAttribute('data-addr'))"
+                                        class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">📍 Map</button>
+                                <a th:href="@{/orders/{id}(id=${inv.id})}"
+                                   class="inline-flex items-center px-3 py-1.5 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition-colors">Chi tiết</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-200 bg-[#0B1120] text-white">
+                <div class="text-[10px] font-extrabold uppercase tracking-wider text-sky-400">THEO DÕI VẬN CHUYỂN</div>
+                <h2 class="font-display text-sm font-extrabold uppercase mt-0.5">BẢN ĐỒ GIAO HÀNG TRỰC QUAN</h2>
+                <p id="ordersMapCaption" class="text-[11px] text-slate-300 mt-1">Kho xuất phát: DEVHOBBY Hangar (Quy Nhơn, Gia Lai)</p>
+            </div>
+            <div id="ordersLeafletMap" class="h-72 w-full z-0"></div>
+        </div>
+    </div>
+
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        let ordersMap, destMarker, routeLine;
+        const STORE_POS = [13.7829, 109.2196];
+        document.addEventListener('DOMContentLoaded', () => {
+            const el = document.getElementById('ordersLeafletMap');
+            if (!el || typeof L === 'undefined') return;
+            ordersMap = L.map(el).setView(STORE_POS, 11);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap' }).addTo(ordersMap);
+            L.marker(STORE_POS).addTo(ordersMap).bindPopup('<b>DEVHOBBY Hangar</b><br>Quy Nhơn, Gia Lai').openPopup();
+        });
+        async function focusOrderOnMap(orderId, address) {
+            if (!ordersMap) return;
+            const cap = document.getElementById('ordersMapCaption');
+            if (cap) cap.textContent = 'Đơn #' + orderId + ' → ' + (address || 'Quy Nhơn');
+            try {
+                const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=1&q=' + encodeURIComponent((address || 'Quy Nhon') + ', Vietnam'));
+                const data = await res.json();
+                const pos = (data && data.length > 0) ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : [13.7597, 109.2185];
+                if (destMarker) ordersMap.removeLayer(destMarker);
+                if (routeLine) ordersMap.removeLayer(routeLine);
+                destMarker = L.marker(pos).addTo(ordersMap).bindPopup('<b>Đơn #' + orderId + '</b><br>' + (address || '')).openPopup();
+                routeLine = L.polyline([STORE_POS, pos], { color: '#2563EB', weight: 3, dashArray: '6, 6' }).addTo(ordersMap);
+                ordersMap.fitBounds([STORE_POS, pos], { padding: [30, 30] });
+            } catch (e) {}
+        }
+    </script>
+</div>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <aside class="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-3 shadow-xs space-y-1 lg:sticky lg:top-28">
+            <a th:href="@{/admin/reports}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl bg-[#0B1120] text-white text-xs font-bold shadow-xs">
+                <span>📊</span><span>Báo cáo &amp; Thống kê</span>
+            </a>
+            <a th:href="@{/admin/invoices}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🧾</span><span>Quản lý Hóa đơn</span>
+            </a>
+            <a th:href="@{/admin/inventory}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🏭</span><span>Quản lý Kho hàng</span>
+            </a>
+            <a th:href="@{/admin/products}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📦</span><span>Quản lý Sản phẩm</span>
+            </a>
+            <a th:href="@{/admin/categories}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>🗂️</span><span>Quản lý Danh mục</span>
+            </a>
+            <a th:href="@{/admin/promotions}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>⚡</span><span>Khuyến mãi &amp; Voucher</span>
+            </a>
+            <a th:href="@{/admin/articles}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>📰</span><span>Quản lý Bài viết</span>
+            </a>
+            <a th:href="@{/admin/accounts}" class="flex items-center gap-2.5 px-3.5 py-2.5 rounded-xl text-slate-700 hover:bg-slate-100 text-xs font-bold transition-colors">
+                <span>👥</span><span>Quản lý Tài khoản</span>
+            </a>
+        </aside>
+
+        <div class="lg:col-span-9 space-y-6">
+            <div class="flex items-center justify-between flex-wrap gap-3">
+                <div>
+                    <h1 class="font-display text-xl font-extrabold uppercase text-slate-900">DASHBOARD THỐNG KÊ &amp; BÁO CÁO</h1>
+                    <p class="text-xs text-slate-500">Tổng hợp doanh thu thực tế (loại trừ đơn CANCELLED), biểu đồ trực quan và xuất file PDF.</p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <a th:href="@{/admin/reports/export/pdf}"
+                       class="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-extrabold shadow-xs transition-colors">
+                        📄 Xuất báo cáo PDF
+                    </a>
+                    <button type="button" onclick="window.print()"
+                            class="px-4 py-2 rounded-xl bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 text-xs font-bold">
+                        🖨️ In trang
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">TỔNG DOANH THU (SUM)</div>
+                    <div class="font-mono-num text-2xl font-extrabold text-red-600 mt-1.5"
+                         th:text="${#numbers.formatDecimal(totalRev, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Từ đơn hàng hợp lệ</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">ĐƠN HÀNG / LƯỢT MUA</div>
+                    <div class="font-mono-num text-2xl font-extrabold text-slate-900 mt-1.5" th:text="${totalOrders} + ' đơn'">0 đơn</div>
+                    <div class="text-[11px] text-slate-400 mt-1" th:text="${totalLines} + ' dòng chi tiết'">0 dòng</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">SẢN PHẨM ĐÃ BÁN</div>
+                    <div class="font-mono-num text-2xl font-extrabold text-blue-600 mt-1.5" th:text="${totalQty}">0</div>
+                    <div class="text-[11px] text-slate-400 mt-1" th:text="'Thuộc ' + ${#lists.size(stats)} + ' danh mục'">0 danh mục</div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <div class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400">KHO &amp; THÀNH VIÊN</div>
+                    <div class="font-mono-num text-2xl font-extrabold text-emerald-600 mt-1.5"
+                         th:text="${totalProducts} + ' SP / ' + ${totalAccounts} + ' TK'">0</div>
+                    <div class="text-[11px] text-slate-400 mt-1">Sản phẩm &amp; Tài khoản</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <h2 class="font-display text-sm font-extrabold uppercase text-slate-900 mb-3">BIỂU ĐỒ DOANH THU THEO DANH MỤC (VNĐ)</h2>
+                    <div class="h-64"><canvas id="revenueCategoryChart"></canvas></div>
+                </div>
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 p-5 shadow-xs">
+                    <h2 class="font-display text-sm font-extrabold uppercase text-slate-900 mb-3">TỶ TRỌNG ĐƠN HÀNG THEO TRẠNG THÁI</h2>
+                    <div class="h-64 flex items-center justify-center"><canvas id="orderStatusChart"></canvas></div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200">
+                    <h2 class="font-display text-base font-extrabold uppercase text-slate-900">THỐNG KÊ DOANH THU THEO DANH MỤC (GROUP BY CATEGORY)</h2>
+                </div>
+                <div class="overflow-x-auto">
+                    <table class="w-full text-sm text-left">
+                        <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
+                        <tr>
+                            <th class="px-5 py-3.5">DANH MỤC</th>
+                            <th class="px-4 py-3.5 text-right">LƯỢT MUA</th>
+                            <th class="px-4 py-3.5 text-right">ĐÃ BÁN</th>
+                            <th class="px-4 py-3.5 text-right">GIÁ MAX</th>
+                            <th class="px-4 py-3.5 text-right">GIÁ MIN</th>
+                            <th class="px-4 py-3.5 text-right">GIÁ AVG</th>
+                            <th class="px-5 py-3.5 text-right">DOANH THU</th>
+                        </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                        <tr th:if="${#lists.isEmpty(stats)}">
+                            <td colspan="7" class="px-5 py-8 text-center text-xs text-slate-400">Chưa có dữ liệu phát sinh doanh thu.</td>
+                        </tr>
+                        <tr th:each="s : ${stats}" class="hover:bg-slate-50/70">
+                            <td class="px-5 py-4 min-w-[180px]">
+                                <div class="font-bold text-slate-900" th:text="${s.categoryName}">Danh mục</div>
+                                <div class="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
+                                    <div class="h-full bg-blue-600 rounded-full"
+                                         th:style="'width:' + ${(maxRev > 0 and s.totalRevenue != null) ? (s.totalRevenue * 100.0 / maxRev) : 0} + '%'"></div>
+                                </div>
+                            </td>
+                            <td class="px-4 py-4 text-right font-mono-num text-slate-700" th:text="${s.detailCount}">0</td>
+                            <td class="px-4 py-4 text-right font-mono-num font-bold text-slate-900" th:text="${s.totalQuantity}">0</td>
+                            <td class="px-4 py-4 text-right font-mono-num text-slate-700"
+                                th:text="${#numbers.formatDecimal(s.maxPrice != null ? s.maxPrice : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-4 py-4 text-right font-mono-num text-slate-700"
+                                th:text="${#numbers.formatDecimal(s.minPrice != null ? s.minPrice : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-4 py-4 text-right font-mono-num text-slate-700"
+                                th:text="${#numbers.formatDecimal(s.avgPrice != null ? s.avgPrice : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            <td class="px-5 py-4 text-right font-mono-num font-extrabold text-red-600"
+                                th:text="${#numbers.formatDecimal(s.totalRevenue != null ? s.totalRevenue : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+                <div class="lg:col-span-7 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200">
+                        <h2 class="font-display text-sm font-extrabold uppercase text-slate-900">TOP KHÁCH HÀNG VIP</h2>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-sm text-left">
+                            <thead class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase text-slate-500">
+                            <tr>
+                                <th class="px-5 py-3">KHÁCH HÀNG</th>
+                                <th class="px-4 py-3 text-right">SỐ ĐƠN</th>
+                                <th class="px-5 py-3 text-right">TỔNG CHI TIÊU</th>
+                            </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100">
+                            <tr th:if="${#lists.isEmpty(topCustomers)}">
+                                <td colspan="3" class="px-5 py-6 text-center text-xs text-slate-400">Chưa có dữ liệu khách hàng VIP.</td>
+                            </tr>
+                            <tr th:each="tc : ${topCustomers}" class="hover:bg-slate-50/70">
+                                <td class="px-5 py-3">
+                                    <div class="font-bold text-slate-900" th:text="${tc[1]}">Fullname</div>
+                                    <div class="text-[11px] font-mono-num text-slate-500" th:text="'@' + ${tc[0]}">@user</div>
+                                </td>
+                                <td class="px-4 py-3 text-right font-mono-num font-bold text-slate-800" th:text="${tc[2]}">0</td>
+                                <td class="px-5 py-3 text-right font-mono-num font-extrabold text-blue-600"
+                                    th:text="${#numbers.formatDecimal(tc[3] != null ? tc[3] : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-5 bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                        <h2 class="font-display text-sm font-extrabold uppercase text-slate-900">CẢNH BÁO TỒN KHO THẤP (&le; 10)</h2>
+                        <a th:href="@{/admin/inventory}" class="text-xs font-bold text-blue-600 hover:underline">Nhập kho →</a>
+                    </div>
+                    <div class="divide-y divide-slate-100 max-h-64 overflow-y-auto">
+                        <div th:if="${#lists.isEmpty(lowStockProducts)}" class="p-6 text-center text-xs text-slate-400">Tất cả sản phẩm đều còn đủ hàng.</div>
+                        <div th:each="lp : ${lowStockProducts}" class="px-5 py-3 flex items-center justify-between gap-2 text-xs">
+                            <span class="font-bold text-slate-800 truncate" th:text="${lp.name}">Product</span>
+                            <span class="shrink-0 px-2.5 py-0.5 rounded-full font-mono-num font-extrabold bg-red-100 text-red-700"
+                                  th:text="'Còn ' + ${lp.stockQuantity}">Còn 5</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+                <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                    <div>
+                        <h2 class="font-display text-sm font-extrabold uppercase text-slate-900">LOGINTERCEPTOR - NHẬT KÝ TRUY CẬP &amp; PHÂN QUYỀN</h2>
+                        <p class="text-[11px] text-slate-500">Dữ liệu thời gian thực từ <code class="font-mono-num">/api/admin/logs</code></p>
+                    </div>
+                    <button type="button" onclick="loadAdminLogs()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">↻ Làm mới</button>
+                </div>
+                <div id="adminLogsBody" class="divide-y divide-slate-100 max-h-72 overflow-y-auto text-xs">
+                    <div class="p-4 text-center text-slate-400">Đang tải nhật ký LogInterceptor...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script th:inline="javascript">
+        const catLabels = /*[[${chartLabels}]]*/ [];
+        const catRevs = /*[[${chartRevenues}]]*/ [];
+        const statusData = [
+            /*[[${newCount}]]*/ 0,
+            /*[[${confirmedCount}]]*/ 0,
+            /*[[${doneCount}]]*/ 0,
+            /*[[${cancelledCount}]]*/ 0
+        ];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const barCtx = document.getElementById('revenueCategoryChart');
+            if (barCtx && typeof Chart !== 'undefined') {
+                new Chart(barCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: catLabels,
+                        datasets: [{
+                            label: 'Doanh thu (VNĐ)',
+                            data: catRevs,
+                            backgroundColor: ['#2563EB', '#0EA5E9', '#F59E0B', '#EF4444'],
+                            borderRadius: 8
+                        }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } }, scales: { y: { beginAtZero: true } } }
+                });
+            }
+            const pieCtx = document.getElementById('orderStatusChart');
+            if (pieCtx && typeof Chart !== 'undefined') {
+                new Chart(pieCtx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['NEW', 'CONFIRMED', 'DONE', 'CANCELLED'],
+                        datasets: [{ data: statusData, backgroundColor: ['#F59E0B', '#2563EB', '#10B981', '#EF4444'] }]
+                    },
+                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+                });
+            }
+            loadAdminLogs();
+        });
+
+        async function loadAdminLogs() {
+            const box = document.getElementById('adminLogsBody');
+            if (!box) return;
+            try {
+                const res = await fetch('/api/admin/logs', { credentials: 'same-origin' });
+                if (!res.ok) return;
+                const logs = await res.json();
+                if (!logs || logs.length === 0) {
+                    box.innerHTML = '<div class="p-4 text-center text-slate-400">Chưa có log truy cập nào.</div>';
+                    return;
+                }
+                box.innerHTML = logs.map(l => `
+                    <div class="px-5 py-2.5 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="font-mono-num font-bold text-slate-800 truncate">[${l.method}] ${l.uri}</div>
+                            <div class="text-[11px] text-slate-500">User: <strong>${l.username}</strong> (${l.role}) · ${l.time}</div>
+                        </div>
+                        <span class="shrink-0 px-2 py-0.5 rounded font-mono-num text-[10px] font-extrabold ${l.status === 'ALLOWED' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}">${l.status}</span>
+                    </div>
+                `).join('');
+            } catch (e) {}
+        }
+    </script>
+</div>
+</body>
+</html>

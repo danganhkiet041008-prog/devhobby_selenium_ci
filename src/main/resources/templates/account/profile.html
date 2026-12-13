@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <div class="flex flex-wrap items-center gap-2 border-b border-slate-200 pb-3">
+        <a th:href="@{/account/profile}" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-[#0B1120] text-white shadow-xs">Hồ sơ cá nhân</a>
+        <a th:href="@{/account/change-password}" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Đổi mật khẩu</a>
+        <a th:href="@{/orders}" class="px-4 py-2 rounded-xl text-xs font-extrabold bg-white border border-slate-200 text-slate-700 hover:bg-slate-50">Lịch sử đơn hàng</a>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        <div class="lg:col-span-5 space-y-4">
+            <div class="bg-[#0B1120] text-white rounded-3xl p-6 border border-slate-800 shadow-lg space-y-4">
+                <div class="flex items-center gap-3.5">
+                    <div class="w-14 h-14 rounded-2xl bg-blue-600 flex items-center justify-center font-display text-2xl font-extrabold uppercase"
+                         th:text="${account.fullname != null and !account.fullname.isBlank() ? #strings.substring(account.fullname, 0, 1) : 'U'}">U</div>
+                    <div class="min-w-0">
+                        <div class="font-display text-lg font-extrabold truncate" th:text="${account.fullname}">User</div>
+                        <div class="text-xs font-mono-num text-slate-400" th:text="'@' + ${account.username} + ' · ' + ${account.role}">@user</div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-3 pt-2 border-t border-slate-800">
+                    <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-slate-800">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400">Tổng đơn đã đặt</div>
+                        <div class="font-mono-num text-xl font-extrabold text-white mt-0.5" th:text="${orderCount != null ? orderCount : 0}">0</div>
+                    </div>
+                    <div class="bg-slate-900/90 rounded-2xl p-3.5 border border-slate-800">
+                        <div class="text-[10px] font-extrabold uppercase text-slate-400">Tổng chi tiêu</div>
+                        <div class="font-mono-num text-lg font-extrabold text-amber-400 mt-0.5"
+                             th:text="${#numbers.formatDecimal(totalSpent != null ? totalSpent : 0, 0, 'POINT', 0, 'COMMA')} + 'đ'">0đ</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3">
+                <div class="flex items-center justify-between">
+                    <h2 class="font-display text-xs font-extrabold uppercase tracking-wider text-slate-800">ĐƠN HÀNG GẦN ĐÂY</h2>
+                    <a th:href="@{/orders}" class="text-xs font-bold text-blue-600 hover:underline">Xem tất cả →</a>
+                </div>
+                <div th:if="${recentOrders == null or #lists.isEmpty(recentOrders)}" class="text-xs text-slate-400 py-3">Bạn chưa có đơn hàng nào.</div>
+                <div th:each="ro : ${recentOrders}" class="flex items-center justify-between text-xs py-2 border-t border-slate-100">
+                    <div>
+                        <a th:href="@{/orders/{id}(id=${ro.id})}" class="font-mono-num font-bold text-blue-600 hover:underline" th:text="'#' + ${ro.id}">#1</a>
+                        <span class="text-slate-400 ml-1.5 font-mono-num" th:text="${ro.invoiceDate}">2026-12-12</span>
+                    </div>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold"
+                          th:classappend="${ro.status == 'DONE'} ? 'bg-emerald-100 text-emerald-700' : (${ro.status == 'CANCELLED'} ? 'bg-red-100 text-red-700' : 'bg-blue-100 text-blue-700')"
+                          th:text="${ro.status}">NEW</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200 shadow-xs overflow-hidden">
+            <div class="px-6 py-5 border-b border-slate-200 bg-slate-50">
+                <h1 class="font-display text-lg font-extrabold uppercase text-slate-900">THÔNG TIN TÀI KHOẢN</h1>
+                <p class="text-xs text-slate-500 mt-0.5">Cập nhật họ tên, Email và Số điện thoại Việt Nam để tự động điền khi đặt hàng.</p>
+            </div>
+            <form th:action="@{/account/profile}" method="post" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-500 mb-1">ID / Username / Vai trò</label>
+                    <input type="text" readonly th:value="${'#' + account.id + ' · @' + account.username + ' (' + account.role + ')'}"
+                           class="w-full px-4 py-2.5 text-sm border border-slate-200 bg-slate-50 text-slate-700 font-mono-num rounded-xl">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Họ và tên *</label>
+                    <input type="text" name="fullname" th:value="${account.fullname}" required
+                           class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">Email *</label>
+                        <span id="profileEmailBadge" class="hidden"></span>
+                    </div>
+                    <input type="email" name="email" th:value="${account.email}" required
+                           oninput="if(typeof validateEmailField==='function') validateEmailField(this, 'profileEmailBadge')"
+                           class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700">Số điện thoại (VN)</label>
+                        <span id="profilePhoneBadge" class="hidden"></span>
+                    </div>
+                    <input type="tel" name="phone" th:value="${account.phone}" placeholder="0912345678"
+                           oninput="if(typeof validatePhoneField==='function') validatePhoneField(this, 'profilePhoneBadge')"
+                           class="w-full px-4 py-2.5 text-sm font-mono-num border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-700 mb-1">Mật khẩu mới (để trống nếu không đổi)</label>
+                    <input type="password" name="newPassword" placeholder="Tối thiểu 6 ký tự"
+                           class="w-full px-4 py-2.5 text-sm border border-slate-300 rounded-xl focus:outline-none focus:border-blue-600">
+                </div>
+                <button type="submit"
+                        class="w-full py-3 px-5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-extrabold text-xs uppercase tracking-wider transition-colors shadow-sm">
+                    Lưu thay đổi hồ sơ
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

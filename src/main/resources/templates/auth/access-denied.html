@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="pageContent" class="max-w-lg mx-auto px-4 py-16">
+    <div class="bg-white rounded-2xl border border-red-200 p-8 text-center shadow-sm space-y-4">
+        <div class="w-14 h-14 mx-auto rounded-2xl bg-red-50 text-red-600 flex items-center justify-center font-display text-xl font-extrabold">
+            403
+        </div>
+        <h1 class="font-display text-2xl font-extrabold text-red-600">403 - Không có quyền truy cập</h1>
+        <p class="text-sm text-slate-600">Tài khoản hiện tại không đủ quyền để vào khu vực này.</p>
+        <a th:href="@{/}"
+           class="inline-flex items-center px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-sm font-bold transition-colors">
+            Về trang chủ
+        </a>
+    </div>
+</div>
+</body>
+</html>
