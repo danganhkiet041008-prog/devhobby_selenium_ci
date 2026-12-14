@@ -45,7 +45,7 @@ public class WebConfig implements WebMvcConfigurer {
                 .addPathPatterns("/**")
                 .excludePathPatterns("/css/**", "/js/**", "/images/**", "/uploads/**");
         registry.addInterceptor(authInterceptor)
-                .addPathPatterns("/orders/**", "/checkout/**", "/account/**", "/admin/**", "/staff/**")
+                .addPathPatterns("/orders/**", "/checkout/**", "/account/**", "/admin/**", "/staff/**", "/cart/**")
                 .excludePathPatterns("/auth/login", "/auth/register", "/auth/logout", "/auth/access-denied",
                         "/auth/forgot-password", "/auth/reset-password");
     }

@@ -35,9 +35,19 @@ public class CheckoutAndOrderTest extends BaseSeleniumTest {
 
         WebElement checkoutForm = wait.until(ExpectedConditions.visibilityOfElementLocated(
                 By.cssSelector("form[action*='/checkout']")));
+
+        WebElement nameInput = checkoutForm.findElement(By.name("receiverName"));
+        nameInput.clear();
+        nameInput.sendKeys("Nguyen Van Test");
+
+        WebElement phoneInput = checkoutForm.findElement(By.name("receiverPhone"));
+        phoneInput.clear();
+        phoneInput.sendKeys("0912345678");
+
         WebElement addr = checkoutForm.findElement(By.name("shippingAddress"));
         addr.clear();
         addr.sendKeys("Quy Nhon, Gia Lai");
+
         ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", checkoutForm);
 
         wait.until(ExpectedConditions.urlContains("/orders"));
@@ -46,8 +56,9 @@ public class CheckoutAndOrderTest extends BaseSeleniumTest {
 
         List<WebElement> cancelForms = driver.findElements(By.cssSelector("form[action*='/cancel']"));
         if (!cancelForms.isEmpty()) {
-            ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", cancelForms.get(0));
-            wait.until(ExpectedConditions.visibilityOfElementLocated(By.tagName("body")));
+            WebElement cancelForm = cancelForms.get(0);
+            ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", cancelForm);
+            wait.until(ExpectedConditions.stalenessOf(cancelForm));
         }
     }
 
@@ -63,7 +74,7 @@ public class CheckoutAndOrderTest extends BaseSeleniumTest {
         phoneInput.sendKeys("0912345678");
         ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", form);
 
-        wait.until(ExpectedConditions.urlContains("/account/profile"));
+        wait.until(ExpectedConditions.stalenessOf(form));
         WebElement reloadedPhone = wait.until(ExpectedConditions.visibilityOfElementLocated(By.name("phone")));
         Assert.assertEquals(reloadedPhone.getAttribute("value"), "0912345678");
     }

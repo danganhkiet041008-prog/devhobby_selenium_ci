@@ -39,11 +39,13 @@ public class AdminCrudAndReportTest extends BaseSeleniumTest {
         List<WebElement> deleteForms = driver.findElements(
                 By.cssSelector("form[action*='/admin/categories/delete/" + catId + "']"));
         Assert.assertFalse(deleteForms.isEmpty(), "Phải có nút xóa cho danh mục vừa tạo");
-        ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", deleteForms.get(0));
+        WebElement formToDelete = deleteForms.get(0);
+        ((JavascriptExecutor) driver).executeScript("arguments[0].submit();", formToDelete);
 
-        wait.until(ExpectedConditions.urlContains("/admin/categories"));
-        String bodyAfterDelete = driver.findElement(By.tagName("body")).getText();
-        Assert.assertFalse(bodyAfterDelete.contains(catId), "Danh mục sau khi xóa không được còn trong bảng");
+        wait.until(ExpectedConditions.stalenessOf(formToDelete));
+        String tbodyAfterDelete = wait.until(
+                ExpectedConditions.visibilityOfElementLocated(By.cssSelector("table tbody"))).getText();
+        Assert.assertFalse(tbodyAfterDelete.contains(catId), "Danh mục sau khi xóa không được còn trong bảng");
     }
 
     @Test(priority = 2)
