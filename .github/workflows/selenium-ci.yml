@@ -23,7 +23,7 @@ jobs:
         image: mcr.microsoft.com/mssql/server:2022-latest
         env:
           ACCEPT_EULA: "Y"
-          MSSQL_SA_PASSWORD: Kietcute2008@
+          MSSQL_SA_PASSWORD: YourStrong!Passw0rd123
         ports:
           - 1433:1433
         options: >-
@@ -50,7 +50,6 @@ jobs:
 
       - name: Seed SQL Server database (DB/project_gundam.sql)
         run: |
-          chmod +x mvnw
           for i in $(seq 1 30); do
             if docker run --rm --network host \
               -v "${{ github.workspace }}/DB:/db" \
@@ -64,7 +63,7 @@ jobs:
           done
 
       - name: Build & Package Spring Boot App
-        run: ./mvnw -B clean package -DskipTests
+        run: mvn -B clean package -DskipTests
 
       - name: Start Spring Boot App on port 8080
         run: |
@@ -80,9 +79,9 @@ jobs:
           cat app.log
           exit 1
 
-      - name: Run Selenium Tests (Headless Chrome)
+      - name: Run Selenium & TestNG Suite (Headless Chrome)
         run: |
-          ./mvnw -B test -Dheadless=true -Dbase.url=http://localhost:8080
+          mvn -B test -Dsurefire.suiteXmlFiles=src/test/resources/testng.xml -Dheadless=true -Dbase.url=http://localhost:8080
 
       - name: Stop Spring Boot App
         if: always()
@@ -91,12 +90,13 @@ jobs:
             kill "$(cat app.pid)" || true
           fi
 
-      - name: Upload Test Reports, Screenshots & App Logs
+      - name: Upload Test Reports, CSV, Screenshots & Logs
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selenium-ci-artifacts
           path: |
+            target/test-results.csv
             target/surefire-reports/
             target/screenshots/
             app.log

@@ -1,0 +1,36 @@
+<!DOCTYPE suite SYSTEM "https://testng.org/testng-1.0.dtd">
+<suite name="DEVHOBBY Gundam Store - Full E2E Suite" verbose="1">
+    <test name="1. Auth and Role Access Control">
+        <classes>
+            <class name="poly.edu.gundamshop.tests.AuthAndRoleTest"/>        </classes>
+    </test>
+    <test name="2. Storefront, Catalog and Cart">
+        <classes>
+            <class name="poly.edu.gundamshop.tests.StorefrontAndCartTest"/>
+        </classes>
+    </test>
+    <test name="3. Checkout, Orders and Profile">
+        <classes>
+            <class name="poly.edu.gundamshop.tests.CheckoutAndOrderTest"/>
+        </classes>
+    </test>
+    <test name="4. Admin CRUD and Reports">
+        <classes>
+            <class name="poly.edu.gundamshop.tests.AdminCrudAndReportTest"/>
+        </classes>
+    </test>
+    <listeners>
+        <listener class-name="poly.edu.gundamshop.PassFailReportListener"/>
+    </listeners>
+    <test name="All E2E and Data-Driven Tests">
+        <classes>
+            <class name="poly.edu.gundamshop.tests.RoleAndAuthSuiteTest"/>
+            <class name="poly.edu.gundamshop.tests.ShopCartAndOrderSuiteTest"/>
+            <class name="poly.edu.gundamshop.tests.AuthAndRoleTest"/>
+            <class name="poly.edu.gundamshop.tests.StorefrontAndCartTest"/>
+            <class name="poly.edu.gundamshop.tests.CheckoutAndOrderTest"/>
+            <class name="poly.edu.gundamshop.tests.AdminCrudAndReportTest"/>
+            <class name="poly.edu.gundamshop.tests.ExtraFeaturesTest"/>
+        </classes>
+    </test>
+</suite>
