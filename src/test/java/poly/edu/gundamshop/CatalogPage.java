@@ -2,32 +2,38 @@ package poly.edu.gundamshop;
 
 import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
-import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.WebElement;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
+
+import java.net.URLEncoder;
+import java.nio.charset.StandardCharsets;
 
 public class CatalogPage {
     private final WebDriver driver;
+    private final WebDriverWait wait;
+    private final String baseUrl;
 
-    public CatalogPage(WebDriver driver) {
+    public CatalogPage(WebDriver driver, WebDriverWait wait, String baseUrl) {
         this.driver = driver;
+        this.wait = wait;
+        this.baseUrl = baseUrl;
     }
 
-    public void filter(String baseUrl, String categoryId, String keyword, String minPrice, String maxPrice) {
+    public CatalogPage open() {
         driver.get(baseUrl + "/catalog");
-        if (categoryId != null && !categoryId.isEmpty()) {
-            new Select(driver.findElement(By.name("categoryId"))).selectByValue(categoryId);
-        }
-        if (keyword != null) {
-            driver.findElement(By.name("keyword")).clear();
-            driver.findElement(By.name("keyword")).sendKeys(keyword);
-        }
-        if (minPrice != null) {
-            driver.findElement(By.name("minPrice")).clear();
-            driver.findElement(By.name("minPrice")).sendKeys(minPrice);
-        }
-        if (maxPrice != null) {
-            driver.findElement(By.name("maxPrice")).clear();
-            driver.findElement(By.name("maxPrice")).sendKeys(maxPrice);
-        }
-        driver.findElement(By.cssSelector("form[action*='/catalog'] button[type='submit']")).click();
+        return this;
+    }
+
+    public CatalogPage filter(String keyword, String categoryId) {
+        String kw = keyword != null ? URLEncoder.encode(keyword, StandardCharsets.UTF_8) : "";
+        String cat = categoryId != null ? URLEncoder.encode(categoryId, StandardCharsets.UTF_8) : "";
+        driver.get(baseUrl + "/catalog?keyword=" + kw + "&categoryId=" + cat);
+        wait.until(ExpectedConditions.visibilityOfElementLocated(By.tagName("body")));
+        return this;
+    }
+
+    public String bodyText() {
+        return wait.until(ExpectedConditions.visibilityOfElementLocated(By.tagName("body"))).getText();
     }
 }

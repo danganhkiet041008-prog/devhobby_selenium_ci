@@ -21,7 +21,9 @@ public class AuthInterceptor implements HandlerInterceptor {
 
         boolean requiresLogin = uri.startsWith("/orders")
                 || uri.startsWith("/checkout")
-                || uri.startsWith("/account");
+                || uri.startsWith("/account")
+                || uri.startsWith("/cart");
+
         boolean requiresStaff = uri.startsWith("/staff");
         boolean requiresAdmin = uri.startsWith("/admin");
 
